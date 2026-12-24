@@ -174,3 +174,6 @@ footer .fine { margin-top: 30px; font-size: .9rem; color: #94a3c4; }
 .doc em:first-of-type { color: var(--ink-soft); }
 .callout { background: #fff4d6; border: 2px solid var(--sun); border-radius: 18px; padding: 16px 20px; margin: 18px 0; }
 .nav-links a.nav-cta { color: #fff; }
+
+.nav-links a.nav-login { color: var(--ink); }
+@media (max-width: 760px) { .nav-links a.nav-login { display: inline; } }

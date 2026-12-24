@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parent dashboard · Dingaloo</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='28' fill='%232bb673'/><text x='50' y='70' font-size='62' text-anchor='middle'>🦘</text></svg>">
+<link rel="stylesheet" href="styles.css">
+<style>
+  body { background: var(--paper); }
+  .dash { width: min(1180px, 100% - 32px); margin: 0 auto 60px; }
+  .top { display: flex; align-items: center; gap: 16px; padding: 16px 0; }
+  .top .who { margin-left: auto; color: var(--ink-soft); font-size: 1rem; }
+  .btn { font: 700 1rem/1 var(--body); border: 0; border-radius: 12px; padding: 12px 18px; cursor: pointer; background: var(--call); color: #fff; }
+  .btn:hover { background: var(--call-dark); }
+  .btn.ghost { background: transparent; color: var(--ink); border: 2px solid var(--line); }
+  .btn.ghost:hover { border-color: var(--ink-soft); }
+  .btn.small { padding: 8px 12px; font-size: .9rem; border-radius: 10px; }
+  .btn.danger { background: transparent; color: var(--sos); border: 2px solid #f3c3c5; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .link { background: none; border: 0; color: #2563c9; font: 700 .95rem var(--body); cursor: pointer; padding: 0; }
+  .panel { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 22px; }
+  .login { max-width: 430px; margin: 6vh auto; }
+  .login h1 { font: 800 2.2rem/1.1 var(--display); margin: 0 0 6px; }
+  label { display: block; font-weight: 700; font-size: .95rem; margin: 14px 0 6px; }
+  input, select { width: 100%; font: 400 1.05rem var(--body); padding: 11px 12px; border: 2px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); }
+  input:focus, select:focus { outline: none; border-color: var(--call); }
+  .err { color: var(--sos); font-weight: 700; margin: 10px 0 0; min-height: 1.2em; font-size: .95rem; }
+  .note { color: var(--ink-soft); font-size: .95rem; }
+  .warn { background: #fff4d6; border: 1px solid #f2d27a; border-radius: 14px; padding: 12px 14px; font-size: .95rem; }
+  .fams { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 16px; }
+  .fam { border: 2px solid var(--line); background: #fff; border-radius: 999px; padding: 8px 16px; font: 700 1rem var(--body); cursor: pointer; color: var(--ink); }
+  .fam[aria-pressed="true"] { border-color: var(--call); background: #e6f7ee; }
+  .tabs { display: flex; gap: 4px; border-bottom: 2px solid var(--line); margin-bottom: 18px; overflow-x: auto; }
+  .tab { background: none; border: 0; padding: 12px 16px; font: 700 1rem var(--body); color: var(--ink-soft); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; white-space: nowrap; }
+  .tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--call); }
+  .kids { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
+  .kid h2 { display: flex; align-items: center; gap: 10px; font: 800 1.6rem/1 var(--display); margin: 0 0 4px; }
+  .kid .face { font-size: 2rem; }
+  .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .sect { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px; }
+  .sect h3 { font-size: 1rem; margin: 0 0 8px; }
+  .code { font: 800 2.1rem/1 var(--display); letter-spacing: .25em; background: #e6f7ee; border-radius: 14px; padding: 10px 14px; display: inline-block; user-select: all; }
+  .dev { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; font-size: .98rem; }
+  .map { width: 100%; height: 190px; border: 0; border-radius: 14px; margin-top: 8px; background: #eef3fa; }
+  .switch { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: .95rem; cursor: pointer; }
+  .switch input { width: 20px; height: 20px; accent-color: var(--call); }
+  table { border-collapse: collapse; width: 100%; font-size: .98rem; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { font-size: .9rem; color: var(--ink-soft); }
+  .cell { border: 2px solid var(--line); border-radius: 999px; padding: 5px 12px; font: 700 .9rem var(--body); cursor: pointer; background: #fff; min-width: 74px; }
+  .cell.on { background: var(--call); border-color: var(--call); color: #fff; }
+  .cell.pending { background: #fff4d6; border-color: #f2d27a; cursor: default; }
+  .cell.locked, .cell.self { opacity: .55; cursor: default; }
+  .msg { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .msg .who { font-weight: 700; }
+  .msg .when { color: var(--ink-soft); font-size: .88rem; white-space: nowrap; }
+  .msg .body { grid-column: 1 / -1; white-space: pre-wrap; word-break: break-word; }
+  .chip { border: 2px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 12px; font: 700 .9rem var(--body); cursor: pointer; }
+  .chip[aria-pressed="true"] { border-color: var(--call); background: #e6f7ee; }
+  .quiet { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: .98rem; }
+  .days { display: flex; gap: 4px; flex-wrap: wrap; }
+  .days label { margin: 0; font-weight: 700; font-size: .85rem; display: inline-flex; gap: 4px; align-items: center; border: 2px solid var(--line); border-radius: 8px; padding: 4px 7px; }
+  .days input { width: auto; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 12px; font-weight: 700; display: none; z-index: 10; }
+  .empty { color: var(--ink-soft); padding: 18px 0; }
+  .hidden { display: none !important; }
+  @media (max-width: 560px) { .kids { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; } .top .who { display: none; } }
+</style>
+</head>
+<body>
+<div class="dash">
+  <div class="top">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">🦘</span>Dingaloo</a>
+    <span class="who" id="whoLine"></span>
+    <button class="btn ghost small hidden" id="signOut">Sign out</button>
+  </div>
+
+  <!-- Sign in -->
+  <section id="loginView" class="panel login hidden">
+    <h1 id="loginTitle">Parent sign in</h1>
+    <p class="note" id="loginNote">Use the same email and password as the Dingaloo app.</p>
+    <div class="warn hidden" id="insecure">This page isn't on a secure connection yet, so sign-in is turned off. Please use the Dingaloo app for now.</div>
+    <form id="loginForm">
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="email" required>
+      <div id="pwWrap">
+        <label for="pw">Password</label>
+        <input id="pw" type="password" autocomplete="current-password" required minlength="8">
+      </div>
+      <p class="err" id="loginErr" role="alert"></p>
+      <button class="btn" style="width:100%" id="loginBtn">Sign in</button>
+    </form>
+    <p class="row" style="justify-content:space-between;margin-top:14px">
+      <button class="link" id="forgot">Forgot password?</button>
+      <button class="link" id="toggleSignup">New? Create an account</button>
+    </p>
+  </section>
+
+  <!-- New password after reset link -->
+  <section id="resetView" class="panel login hidden">
+    <h1>Choose a new password</h1>
+    <form id="resetForm">
+      <label for="newPw">New password</label>
+      <input id="newPw" type="password" autocomplete="new-password" minlength="8" required>
+      <p class="err" id="resetErr" role="alert"></p>
+      <button class="btn" style="width:100%">Save password</button>
+    </form>
+  </section>
+
+  <!-- Dashboard -->
+  <section id="dashView" class="hidden">
+    <div class="fams" id="fams"></div>
+    <div id="noFamily" class="panel hidden">
+      <h2 style="font:800 1.6rem var(--display);margin:0 0 6px">Start your family</h2>
+      <p class="note">Create a family, then add your kids. Already invited by another parent? Enter the invite code instead.</p>
+      <div class="grid2">
+        <div><label for="newFam">Family name</label><input id="newFam" placeholder="The Adams Family"><button class="btn" style="margin-top:10px" id="makeFam">Create family</button></div>
+        <div><label for="joinCode">Invite code</label><input id="joinCode" placeholder="ABC123" autocapitalize="characters"><button class="btn ghost" style="margin-top:10px" id="joinFam">Join family</button></div>
+      </div>
+    </div>
+    <div id="famBody" class="hidden">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" data-tab="kids" aria-selected="true">Kids</button>
+        <button class="tab" role="tab" data-tab="people" aria-selected="false">Who can reach them</button>
+        <button class="tab" role="tab" data-tab="messages" aria-selected="false">Messages</button>
+        <button class="tab" role="tab" data-tab="family" aria-selected="false">Family &amp; plan</button>
+        <button class="tab" role="tab" data-tab="activity" aria-selected="false">Activity</button>
+      </div>
+      <div id="tab-kids"></div>
+      <div id="tab-people" class="hidden"></div>
+      <div id="tab-messages" class="hidden"></div>
+      <div id="tab-family" class="hidden"></div>
+      <div id="tab-activity" class="hidden"></div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+(() => {
+  const URL_ = 'https://syricahopaerchudturc.supabase.co';
+  const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN5cmljYWhvcGFlcmNodWR0dXJjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4NjYzODEsImV4cCI6MjExMzQ0MjM4MX0._gwAXXYNnUAK6tyJUAHgHPYZd9K-NJYmRJQ3XfklYx0';
+  const sb = supabase.createClient(URL_, ANON, { auth: { persistSession: true, detectSessionInUrl: true } });
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const toast = (t) => { const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => (el.style.display = 'none'), 2600); };
+  const ago = (iso) => { if (!iso) return 'never'; const m = Math.round((Date.now() - new Date(iso)) / 60000); if (m < 1) return 'just now'; if (m < 60) return m + ' min ago'; const h = Math.round(m / 60); if (h < 24) return h + ' hr ago'; return Math.round(h / 24) + ' days ago'; };
+  const when = (iso) => new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const ringNo = (n) => String(n || '').replace(/^(\d{3})(\d{3})(\d{3})$/, '$1 $2 $3');
+  const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+  async function rpc(name, args) {
+    const { data, error } = await sb.rpc(name, args || {});
+    if (error) throw new Error(error.message);
+    return data;
+  }
+  async function act(fn, ok) {
+    try { await fn(); if (ok) toast(ok); } catch (e) { alert(e.message || 'Something went wrong'); }
+  }
+
+  // ---------- secure connection ----------
+  const insecure = location.protocol !== 'https:' && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  if (insecure) {
+    // Try the secure address first; show a notice if it isn't ready yet.
+    $('insecure').classList.remove('hidden');
+    $('loginForm').querySelectorAll('input,button').forEach((el) => (el.disabled = true));
+  }
+
+  // ---------- auth ----------
+  let signup = false;
+  $('toggleSignup').onclick = () => {
+    signup = !signup;
+    $('loginTitle').textContent = signup ? 'Create your parent account' : 'Parent sign in';
+    $('loginBtn').textContent = signup ? 'Create account' : 'Sign in';
+    $('toggleSignup').textContent = signup ? 'Have an account? Sign in' : 'New? Create an account';
+    $('pw').autocomplete = signup ? 'new-password' : 'current-password';
+  };
+  $('loginForm').onsubmit = async (e) => {
+    e.preventDefault(); if (insecure) return;
+    $('loginErr').textContent = '';
+    const email = $('email').value.trim(), password = $('pw').value;
+    const { error } = signup
+      ? await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + '/account.html' } })
+      : await sb.auth.signInWithPassword({ email, password });
+    if (error) return ($('loginErr').textContent = error.message.includes('Invalid login') ? 'Wrong email or password.' : error.message);
+    if (signup) { const { data } = await sb.auth.getSession(); if (!data.session) $('loginErr').textContent = 'Check your email to confirm your account, then sign in.'; }
+  };
+  $('forgot').onclick = async () => {
+    if (insecure) return;
+    const email = $('email').value.trim();
+    if (!email) return ($('loginErr').textContent = 'Type your email first.');
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/account.html' });
+    $('loginErr').textContent = error ? error.message : 'If that email has an account, a reset link is on its way.';
+  };
+  $('resetForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const { error } = await sb.auth.updateUser({ password: $('newPw').value });
+    if (error) return ($('resetErr').textContent = error.message);
+    toast('Password saved'); show('dash'); load();
+  };
+  $('signOut').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+
+  function show(v) {
+    $('loginView').classList.toggle('hidden', v !== 'login');
+    $('resetView').classList.toggle('hidden', v !== 'reset');
+    $('dashView').classList.toggle('hidden', v !== 'dash');
+    $('signOut').classList.toggle('hidden', v === 'login');
+  }
+
+  sb.auth.onAuthStateChange((event, session) => {
+    if (event === 'PASSWORD_RECOVERY') return show('reset');
+    if (event === 'SIGNED_IN' && session && !state.loaded) { show('dash'); load(); }
+    if (event === 'SIGNED_OUT') show('login');
+  });
+
+  // ---------- dashboard ----------
+  const state = { loaded: false, fams: [], famId: null, tab: 'kids', me: null, msgFilter: 'all', codes: {}, settings: {} };
+
+  async function load() {
+    try {
+      state.me = await rpc('whoami');
+      if (state.me.kind === 'child') { await sb.auth.signOut(); return show('login'); }
+      $('whoLine').textContent = state.me.name ? 'Signed in as ' + state.me.name : '';
+      state.fams = (await rpc('parent_dashboard')) || [];
+      state.loaded = true;
+      if (!state.fams.find((f) => f.id === state.famId)) state.famId = state.fams[0]?.id ?? null;
+      render();
+    } catch (e) { alert(e.message); }
+  }
+  const fam = () => state.fams.find((f) => f.id === state.famId);
+  const isAdmin = () => fam()?.my_role === 'parent';
+
+  function render() {
+    $('fams').innerHTML = state.fams.map((f) => `<button class="fam" data-f="${f.id}" aria-pressed="${f.id === state.famId}">${esc(f.name)}${f.plus ? ' ⭐' : ''}</button>`).join('')
+      + (state.fams.length ? '<button class="fam" id="addFamBtn">+ Family</button>' : '');
+    $('fams').querySelectorAll('[data-f]').forEach((b) => (b.onclick = () => { state.famId = b.dataset.f; state.msgFilter = 'all'; render(); }));
+    if ($('addFamBtn')) $('addFamBtn').onclick = () => { $('noFamily').classList.toggle('hidden'); };
+    $('noFamily').classList.toggle('hidden', state.fams.length > 0);
+    $('famBody').classList.toggle('hidden', !fam());
+    if (!fam()) return;
+    document.querySelectorAll('.tab').forEach((t) => {
+      t.setAttribute('aria-selected', t.dataset.tab === state.tab);
+      $('tab-' + t.dataset.tab).classList.toggle('hidden', t.dataset.tab !== state.tab);
+    });
+    ({ kids: renderKids, people: renderPeople, messages: renderMessages, family: renderFamily, activity: renderActivity })[state.tab]();
+  }
+  document.querySelectorAll('.tab').forEach((t) => (t.onclick = () => { state.tab = t.dataset.tab; render(); }));
+
+  $('makeFam').onclick = () => act(async () => { const n = $('newFam').value.trim(); if (!n) throw new Error('Type a family name'); state.famId = await rpc('create_family', { p_name: n }); state.loaded = false; await load(); }, 'Family created');
+  $('joinFam').onclick = () => act(async () => { const c = $('joinCode').value.trim().toUpperCase(); if (!c) throw new Error('Type the invite code'); state.famId = await rpc('join_family', { p_code: c }); await load(); }, 'You joined the family');
+
+  // ----- Kids -----
+  async function renderKids() {
+    const f = fam(), el = $('tab-kids');
+    const kids = f.children || [];
+    el.innerHTML = `<div class="kids">${kids.map(kidCard).join('')}</div>`
+      + (isAdmin() ? `<div class="panel" style="margin-top:16px"><h3 style="margin:0 0 4px">Add a kid</h3>
+        <div class="grid2"><div><label for="nkName">Name</label><input id="nkName" maxlength="30"></div>
+        <div><label for="nkPin">Friend PIN (6 digits)</label><input id="nkPin" inputmode="numeric" maxlength="6" placeholder="Used when friends link up"></div></div>
+        <button class="btn" style="margin-top:12px" id="nkAdd">Add kid</button></div>` : '')
+      + (!kids.length ? '<p class="empty">No kids in this family yet.</p>' : '');
+    if ($('nkAdd')) $('nkAdd').onclick = () => act(async () => {
+      const n = $('nkName').value.trim(), p = $('nkPin').value.trim();
+      if (!n) throw new Error('Type a name'); if (!/^\d{6}$/.test(p)) throw new Error('The PIN must be 6 digits');
+      await rpc('add_child', { p_family: f.id, p_name: n, p_avatar: '🙂', p_pin: p }); await load();
+    }, 'Kid added');
+    for (const k of kids) {
+      if (isAdmin()) {
+        rpc('active_pairing_code', { p_child: k.id }).then((c) => { state.codes[k.id] = c; paintCode(k); }).catch(() => {});
+        rpc('child_settings', { p_child: k.id }).then((s) => { state.settings[k.id] = s; paintSettings(k); }).catch(() => {});
+      }
+      wireKid(k);
+    }
+  }
+  function kidCard(k) {
+    const loc = k.location;
+    const admin = isAdmin();
+    const bbox = loc ? [loc.longitude - .006, loc.latitude - .004, loc.longitude + .006, loc.latitude + .004].join(',') : '';
+    return `<article class="panel kid" id="kid-${k.id}">
+      <h2><span class="face">${esc(k.avatar)}</span>${esc(k.name)}</h2>
+      <div class="note">Dingaloo number ${esc(ringNo(k.ring_number))}</div>
+      ${admin ? `<div class="sect"><h3>Setup code</h3><div id="code-${k.id}" class="note">Loading…</div></div>` : ''}
+      <div class="sect"><h3>Phones and tablets</h3>
+        ${(k.devices || []).length ? k.devices.map((d) => `<div class="dev"><span>📱 ${esc(d.name || 'Device')} <span class="note">· set up ${esc(when(d.paired_at))}${lastSeen(k, d)}</span></span>${admin ? `<button class="btn danger small" data-unpair="${d.user_id}">Remove</button>` : ''}</div>`).join('') : '<div class="note">No devices yet. Use the setup code above on the kid’s phone.</div>'}
+      </div>
+      <div class="sect"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Location</h3>
+        ${admin ? `<label class="switch"><input type="checkbox" data-loc ${k.location_sharing ? 'checked' : ''}> Sharing</label>` : ''}</div>
+        ${loc ? `<div class="note">Updated ${esc(ago(loc.recorded_at))}${loc.battery != null ? ' · 🔋 ' + Math.round(loc.battery * 100) + '%' : ''}${loc.accuracy_m ? ' · within ' + Math.round(loc.accuracy_m) + ' m' : ''}</div>
+          <iframe class="map" loading="lazy" title="${esc(k.name)} on the map" src="https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${loc.latitude},${loc.longitude}"></iframe>
+          <a class="link" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${loc.latitude},${loc.longitude}">Directions</a>`
+        : `<div class="note">${k.location_sharing ? 'Shows here once the kid phone reports in.' : 'Location sharing is off.'}</div>`}
+      </div>
+      ${admin ? `<div class="sect" id="set-${k.id}"><h3>Quiet hours</h3><div class="note">Loading…</div></div>
+      <div class="sect"><h3>Friend PIN</h3><div class="row"><input data-pin inputmode="numeric" maxlength="6" placeholder="New 6-digit PIN" style="max-width:200px"><button class="btn ghost small" data-setpin>Change PIN</button></div></div>` : ''}
+    </article>`;
+  }
+  function lastSeen(k, d) { const s = state.settings[k.id]; const x = s?.devices?.find((v) => v.user_id === d.user_id); return x ? ' · active ' + esc(ago(x.last_active_at)) : ''; }
+  function paintCode(k) {
+    const el = $('code-' + k.id); if (!el) return;
+    const c = state.codes[k.id];
+    el.innerHTML = c
+      ? `<span class="code">${esc(c.code)}</span><div class="note" style="margin-top:6px">Type this on ${esc(k.name)}’s phone: open Dingaloo → “Set up kid device”. Works once, until ${esc(when(c.expires_at))}.</div><button class="link" data-renew>Make a new code</button>`
+      : `<button class="btn small" data-newcode>Get setup code</button> <span class="note">Lasts 24 hours, works once.</span>`;
+    const make = (fn) => () => act(async () => { await rpc(fn, { p_child: k.id }); state.codes[k.id] = await rpc('active_pairing_code', { p_child: k.id }); paintCode(k); }, 'New setup code ready');
+    el.querySelector('[data-renew]')?.addEventListener('click', make('renew_pairing_code'));
+    el.querySelector('[data-newcode]')?.addEventListener('click', make('create_pairing_code'));
+  }
+  function paintSettings(k) {
+    const el = $('set-' + k.id); if (!el) return;
+    const s = state.settings[k.id]; const q = s.quiet_hours || [];
+    // refresh "active" times on devices
+    const card = $('kid-' + k.id);
+    (k.devices || []).forEach((d) => { const b = card.querySelector(`[data-unpair="${d.user_id}"]`); if (b) b.previousElementSibling.querySelector('.note').innerHTML = '· set up ' + esc(when(d.paired_at)) + lastSeen(k, d); });
+    el.innerHTML = `<h3>Quiet hours ${s.quiet_now ? `<span class="note">· on now (${esc(s.quiet_now)})</span>` : ''}</h3>
+      <div class="note" style="margin-bottom:6px">During quiet hours only parents can call or message. Times are ${esc(s.timezone)}.</div>
+      ${q.map((p, i) => `<div class="quiet"><span><b>${esc(p.label)}</b> · ${esc(p.days.map((d) => DAYS[d]).join(' '))} · ${esc(p.start)}–${esc(p.end)}</span><button class="link" data-qdel="${i}">Remove</button></div>`).join('') || '<div class="note">None set.</div>'}
+      <details style="margin-top:8px"><summary class="link">Add quiet hours</summary>
+        <label>Name</label><input data-ql value="School" maxlength="30">
+        <label>Days</label><div class="days">${DAYS.map((d, i) => `<label><input type="checkbox" data-qd="${i}" ${i > 0 && i < 6 ? 'checked' : ''}>${d}</label>`).join('')}</div>
+        <div class="grid2"><div><label>From</label><input type="time" data-qs value="08:00"></div><div><label>To</label><input type="time" data-qe value="15:00"></div></div>
+        <button class="btn small" style="margin-top:10px" data-qadd>Save quiet hours</button>
+      </details>`;
+    const save = (list, ok) => act(async () => { await rpc('set_child_schedule', { p_child: k.id, p_mode: null, p_timezone: null, p_quiet: list, p_checkin_hours: null }); state.settings[k.id] = await rpc('child_settings', { p_child: k.id }); paintSettings(k); }, ok);
+    el.querySelectorAll('[data-qdel]').forEach((b) => (b.onclick = () => save(q.filter((_, i) => i !== +b.dataset.qdel), 'Quiet hours removed')));
+    el.querySelector('[data-qadd]').onclick = () => {
+      const days = [...el.querySelectorAll('[data-qd]')].filter((c) => c.checked).map((c) => +c.dataset.qd);
+      if (!days.length) return alert('Pick at least one day');
+      save([...q, { label: el.querySelector('[data-ql]').value.trim() || 'Quiet', days, start: el.querySelector('[data-qs]').value, end: el.querySelector('[data-qe]').value }], 'Quiet hours saved');
+    };
+  }
+  function wireKid(k) {
+    const card = $('kid-' + k.id); if (!card) return;
+    card.querySelectorAll('[data-unpair]').forEach((b) => (b.onclick = () => {
+      if (!confirm('Remove this device? It stops working until it is set up again with a setup code.')) return;
+      act(async () => { await rpc('unpair_device', { p_device_user: b.dataset.unpair }); await load(); }, 'Device removed');
+    }));
+    const loc = card.querySelector('[data-loc]');
+    if (loc) loc.onchange = () => act(async () => { await rpc('update_child', { p_child: k.id, p_name: null, p_avatar: null, p_location_sharing: loc.checked }); await load(); }, loc.checked ? 'Location sharing on' : 'Location sharing off');
+    const sp = card.querySelector('[data-setpin]');
+    if (sp) sp.onclick = () => act(async () => { const p = card.querySelector('[data-pin]').value.trim(); if (!/^\d{6}$/.test(p)) throw new Error('The PIN must be 6 digits'); await rpc('set_child_pin', { p_child: k.id, p_pin: p }); card.querySelector('[data-pin]').value = ''; }, 'Friend PIN changed');
+  }
+
+  // ----- People -----
+  async function renderPeople() {
+    const el = $('tab-people'); el.innerHTML = '<p class="empty">Loading…</p>';
+    try {
+      const v = await rpc('family_people', { p_family: state.famId });
+      const kids = v.kids || [], people = v.people || [];
+      if (!people.length) { el.innerHTML = '<p class="empty">No one to show yet. Add family members or friends in the app.</p>'; return; }
+      const label = { on: 'Allowed', off: 'Off', pending: 'Waiting', locked: 'Locked', self: '—' };
+      el.innerHTML = `<div class="panel"><p class="note" style="margin-top:0">Tap to allow or block each person for each kid. “Waiting” means the other family still has to approve.</p>
+        <div style="overflow-x:auto"><table><thead><tr><th>Person</th><th>Group</th>${kids.map((k) => `<th>${esc(k.avatar)} ${esc(k.name)}</th>`).join('')}</tr></thead><tbody>
+        ${people.map((p) => `<tr><td>${esc(p.avatar)} ${esc(p.name)}</td><td class="note">${esc(String(p.group).replace(/^\d+ /, ""))}</td>${kids.map((k) => { const s = p.cells?.[k.id] || 'off'; return `<td><button class="cell ${s}" ${isAdmin() && (s === 'on' || s === 'off') ? '' : 'disabled'} data-k="${k.id}" data-t="${p.type}" data-i="${p.id}" data-s="${s}">${label[s] || s}</button></td>`; }).join('')}</tr>`).join('')}
+        </tbody></table></div></div>`;
+      el.querySelectorAll('.cell:not([disabled])').forEach((b) => (b.onclick = () => act(async () => {
+        const on = b.dataset.s !== 'on';
+        const s = await rpc('set_person_access', { p_child: b.dataset.k, p_type: b.dataset.t, p_id: b.dataset.i, p_on: on });
+        b.dataset.s = s; b.className = 'cell ' + s; b.textContent = label[s] || s;
+      })));
+    } catch (e) { el.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+  }
+
+  // ----- Messages -----
+  async function renderMessages() {
+    const el = $('tab-messages'); el.innerHTML = '<p class="empty">Loading…</p>';
+    try {
+      const list = (await rpc('family_messages', { p_family: state.famId, p_limit: 400 })) || [];
+      const kids = fam().children || [];
+      const f = state.msgFilter;
+      const shown = list.filter((m) => f === 'all' || (f === 'groups' && m.is_group) || (f === 'mine' && m.mine) || (m.kids || []).includes(f));
+      el.innerHTML = `<div class="row" style="margin-bottom:12px">${[['all', 'All'], ...kids.map((k) => [k.id, k.avatar + ' ' + k.name]), ['groups', 'Groups'], ['mine', 'Sent by me']].map(([id, t]) => `<button class="chip" data-mf="${esc(id)}" aria-pressed="${f === id}">${esc(t)}</button>`).join('')}
+        <button class="btn ghost small" id="msgRefresh" style="margin-left:auto">Refresh</button></div>
+        <div class="panel">${shown.map((m) => `<div class="msg"><span class="who">${esc(m.from_avatar)} ${esc(m.from_name)} → ${esc(m.to_avatar)} ${esc(m.to_name)}</span><span class="when">${esc(when(m.created_at))}</span>
+          <div class="body">${m.kind === 'voice' ? `<button class="link" data-play="${esc(m.path)}">▶ Voice message (${Math.round((m.duration_ms || 0) / 1000)}s)</button>` : esc(m.body)}</div></div>`).join('') || '<p class="empty">No messages here yet.</p>'}</div>
+        <p class="note">You see messages to and from your own kids, and group chats they’re in. You can’t see other families’ private messages.</p>`;
+      el.querySelectorAll('[data-mf]').forEach((b) => (b.onclick = () => { state.msgFilter = b.dataset.mf; renderMessages(); }));
+      $('msgRefresh').onclick = renderMessages;
+      el.querySelectorAll('[data-play]').forEach((b) => (b.onclick = async () => {
+        const { data, error } = await sb.storage.from('voice').createSignedUrl(b.dataset.play, 300);
+        if (error) return alert('That voice message can’t be played here. Open it in the app.');
+        const a = document.createElement('audio'); a.controls = true; a.autoplay = true; a.src = data.signedUrl; b.replaceWith(a);
+      }));
+    } catch (e) { el.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+  }
+
+  // ----- Family & plan -----
+  async function renderFamily() {
+    const f = fam(), el = $('tab-family');
+    let plan = null; try { plan = await rpc('my_plan'); } catch {}
+    const roleName = { parent: 'Family Admin', relative: 'Member' };
+    el.innerHTML = `<div class="kids">
+      <div class="panel"><h3 style="margin-top:0">Grown-ups in ${esc(f.name)}</h3>
+        ${(f.members || []).map((m) => `<div class="dev"><span>${esc(m.avatar)} ${esc(m.name)} <span class="note">· ${esc(roleName[m.role] || m.role)}</span></span>
+          ${isAdmin() && m.user_id !== state.me.user_id ? `<span class="row"><select data-role="${m.user_id}" style="width:auto;padding:6px 8px"><option value="parent" ${m.role === 'parent' ? 'selected' : ''}>Family Admin</option><option value="relative" ${m.role === 'relative' ? 'selected' : ''}>Member</option></select><button class="btn danger small" data-rm="${m.user_id}">Remove</button></span>` : ''}</div>`).join('')}
+        ${isAdmin() ? `<div class="sect"><h3>Invite a grown-up</h3><div class="row"><select id="invRole" style="width:auto"><option value="relative">Member (grandparent, sitter…)</option><option value="parent">Family Admin (other parent)</option></select>
+          <label class="switch"><input type="checkbox" id="invAll"> Can call all kids</label><button class="btn small" id="invMake">Make invite code</button></div><div id="invOut" class="note" style="margin-top:8px"></div></div>` : ''}
+      </div>
+      <div class="panel"><h3 style="margin-top:0">Plan</h3>
+        <p>${plan?.plus ? '⭐ <b>Dingaloo Plus</b>' + (plan.expires_at ? ' · renews or ends ' + esc(when(plan.expires_at)) : '') : '<b>Free plan</b>'}</p>
+        <p class="note">${plan?.plus ? 'Manage or cancel your subscription in the App Store or Google Play subscriptions on your phone.' : 'Upgrade to Plus ($4.99/month or $39.99/year) from the Dingaloo app on your phone.'}</p>
+        <div class="sect"><h3>Account</h3><p class="note">Signed in as ${esc(state.me.name || '')}. To delete your account, see <a href="delete-account.html">delete account</a>.</p></div>
+      </div></div>`;
+    el.querySelectorAll('[data-role]').forEach((s) => (s.onchange = () => act(async () => { await rpc('set_member_role', { p_family: f.id, p_user: s.dataset.role, p_role: s.value }); await load(); }, 'Role changed')));
+    el.querySelectorAll('[data-rm]').forEach((b) => (b.onclick = () => { if (confirm('Remove this person from the family? They lose access to your kids.')) act(async () => { await rpc('remove_family_member', { p_family: f.id, p_user: b.dataset.rm }); await load(); }, 'Removed'); }));
+    if ($('invMake')) $('invMake').onclick = () => act(async () => {
+      const code = await rpc('create_family_invite', { p_family: f.id, p_role: $('invRole').value, p_all_kids: $('invAll').checked });
+      $('invOut').innerHTML = `Send them this code: <span class="code" style="font-size:1.5rem">${esc(code)}</span><br>They open Dingaloo → “Join with code”. Valid for 7 days.`;
+    });
+  }
+
+  // ----- Activity -----
+  async function renderActivity() {
+    const el = $('tab-activity'); el.innerHTML = '<p class="empty">Loading…</p>';
+    try {
+      const list = (await rpc('family_activity', { p_family: state.famId, p_limit: 50 })) || [];
+      el.innerHTML = `<div class="panel">${list.map((a) => `<div class="msg"><span class="who">${esc(a.who)} · ${esc(a.action)}</span><span class="when">${esc(when(a.at))}</span><div class="body note">${esc(a.details || '')}</div></div>`).join('') || '<p class="empty">No changes yet.</p>'}</div>`;
+    } catch (e) { el.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+  }
+
+  // ---------- start ----------
+  (async () => {
+    const { data } = await sb.auth.getSession();
+    if (location.hash.includes('type=recovery')) return show('reset');
+    if (data.session) { show('dash'); load(); } else show('login');
+  })();
+})();
+</script>
+</body>
+</html>

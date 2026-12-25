@@ -14,7 +14,7 @@
   .top .who { margin-left: auto; color: var(--ink-soft); font-size: 1rem; }
   .btn { font: 700 1rem/1 var(--body); border: 0; border-radius: 12px; padding: 12px 18px; cursor: pointer; background: var(--call); color: #fff; }
   .btn:hover { background: var(--call-dark); }
-  .btn.ghost { background: transparent; color: var(--ink); border: 2px solid var(--line); }
+  .btn.ghost { text-decoration: none; background: transparent; color: var(--ink); border: 2px solid var(--line); }
   .btn.ghost:hover { border-color: var(--ink-soft); }
   .btn.small { padding: 8px 12px; font-size: .9rem; border-radius: 10px; }
   .btn.danger { background: transparent; color: var(--sos); border: 2px solid #f3c3c5; }
@@ -68,6 +68,21 @@
   .empty { color: var(--ink-soft); padding: 18px 0; }
   .hidden { display: none !important; }
   @media (max-width: 560px) { .kids { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; } .top .who { display: none; } }
+  .addbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+  .h2 { font: 800 1.6rem/1.15 var(--display); margin: 0 0 6px; }
+  .grp { font-size: .95rem; color: var(--ink-soft); margin: 18px 0 2px; }
+  .grp:first-child { margin-top: 0; }
+  .req { margin-bottom: 16px; border-color: #f2d27a; background: #fffaf0; }
+  .danger-link { color: var(--sos); }
+  .modal { position: fixed; inset: 0; background: rgba(20, 30, 40, .45); display: flex; align-items: flex-start; justify-content: center; padding: 6vh 16px; z-index: 20; overflow-y: auto; }
+  .modal-card { background: #fff; border-radius: 22px; width: min(520px, 100%); padding: 26px; position: relative; }
+  .modal-x { position: absolute; top: 14px; right: 14px; background: none; border: 0; font-size: 1.5rem; cursor: pointer; color: var(--ink-soft); }
+  .choice { display: flex; gap: 14px; align-items: flex-start; width: 100%; text-align: left; background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 14px 16px; margin-top: 10px; font: inherit; color: var(--ink); cursor: pointer; }
+  .choice:hover, .choice:focus-visible { border-color: var(--call); background: #f3fbf7; outline: none; }
+  .ci { font-size: 1.8rem; line-height: 1; }
+  .howto { margin-top: 14px; }
+  .howto ol { padding-left: 20px; margin: 12px 0; line-height: 1.6; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #8fd6b2; outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -75,6 +90,7 @@
   <div class="top">
     <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">🦘</span>Dingaloo</a>
     <span class="who" id="whoLine"></span>
+    <a class="btn ghost small hidden" id="ownerLink" href="admin.html">Owner portal</a>
     <button class="btn ghost small hidden" id="signOut">Sign out</button>
   </div>
 
@@ -137,6 +153,7 @@
     </div>
   </section>
 </div>
+<div class="modal hidden" id="modal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Add a person"><div class="modal-card"><button class="modal-x" id="modalClose" aria-label="Close">×</button><div id="modalBody"></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -225,6 +242,7 @@
       state.me = await rpc('whoami');
       if (state.me.kind === 'child') { await sb.auth.signOut(); return show('login'); }
       $('whoLine').textContent = state.me.name ? 'Signed in as ' + state.me.name : '';
+      rpc('is_admin').then((a) => $('ownerLink').classList.toggle('hidden', !a)).catch(() => {});
       state.fams = (await rpc('parent_dashboard')) || [];
       state.loaded = true;
       if (!state.fams.find((f) => f.id === state.famId)) state.famId = state.fams[0]?.id ?? null;
@@ -347,22 +365,159 @@
   // ----- People -----
   async function renderPeople() {
     const el = $('tab-people'); el.innerHTML = '<p class="empty">Loading…</p>';
+    const f = fam(), admin = isAdmin();
     try {
-      const v = await rpc('family_people', { p_family: state.famId });
+      const [v, invites] = await Promise.all([
+        rpc('family_people', { p_family: state.famId }),
+        admin ? rpc('family_open_invites', { p_family: state.famId }).catch(() => []) : Promise.resolve([]),
+      ]);
       const kids = v.kids || [], people = v.people || [];
-      if (!people.length) { el.innerHTML = '<p class="empty">No one to show yet. Add family members or friends in the app.</p>'; return; }
       const label = { on: 'Allowed', off: 'Off', pending: 'Waiting', locked: 'Locked', self: '—' };
-      el.innerHTML = `<div class="panel"><p class="note" style="margin-top:0">Tap to allow or block each person for each kid. “Waiting” means the other family still has to approve.</p>
-        <div style="overflow-x:auto"><table><thead><tr><th>Person</th><th>Group</th>${kids.map((k) => `<th>${esc(k.avatar)} ${esc(k.name)}</th>`).join('')}</tr></thead><tbody>
-        ${people.map((p) => `<tr><td>${esc(p.avatar)} ${esc(p.name)}</td><td class="note">${esc(String(p.group).replace(/^\d+ /, ""))}</td>${kids.map((k) => { const s = p.cells?.[k.id] || 'off'; return `<td><button class="cell ${s}" ${isAdmin() && (s === 'on' || s === 'off') ? '' : 'disabled'} data-k="${k.id}" data-t="${p.type}" data-i="${p.id}" data-s="${s}">${label[s] || s}</button></td>`; }).join('')}</tr>`).join('')}
-        </tbody></table></div></div>`;
+      const groupName = (g) => String(g).replace(/^\d+ /, '');
+      const requests = (f.children || []).flatMap((k) => (k.incoming_friend_requests || []).map((r) => ({ ...r, kid: k })));
+      const groups = {};
+      people.forEach((p) => { (groups[p.group] = groups[p.group] || []).push(p); });
+
+      el.innerHTML = `
+        ${admin ? `<div class="addbar"><div><h2 class="h2">Who can reach your kids</h2>
+          <p class="note" style="margin:0">Only people on this list can call or message your kids. Everyone else is blocked.</p></div>
+          <button class="btn" id="addPerson">+ Add a person</button></div>` : ''}
+        ${requests.length ? `<div class="panel req"><h3 style="margin-top:0">Friend requests waiting for you</h3>
+          ${requests.map((r) => `<div class="dev"><span>${esc(r.from_avatar)} <b>${esc(r.from_name)}</b> <span class="note">(${esc(r.from_family || 'another family')})</span> wants to be friends with ${esc(r.kid.avatar)} ${esc(r.kid.name)}</span>
+            ${admin ? `<span class="row"><button class="btn small" data-fr="${r.id}" data-ok="1">Approve</button><button class="btn ghost small" data-fr="${r.id}" data-ok="0">Decline</button></span>` : ''}</div>`).join('')}</div>` : ''}
+        ${invites.length ? `<div class="panel" style="margin-bottom:16px"><h3 style="margin-top:0">Invites not used yet</h3>
+          ${invites.map((i) => `<div class="dev"><span><span class="code" style="font-size:1.2rem;padding:4px 10px">${esc(i.code)}</span> <span class="note">${i.role === 'parent' ? 'Family Admin' : 'Member'}${i.all_kids ? ', can reach all kids' : ''} · until ${esc(when(i.expires_at))}</span></span>
+            <span class="row"><button class="btn ghost small" data-share="${esc(i.code)}">Share</button><button class="link" data-cancel="${esc(i.code)}">Cancel</button></span></div>`).join('')}</div>` : ''}
+        <div class="panel">
+          ${people.length ? Object.keys(groups).sort().map((g) => `
+            <h3 class="grp">${esc(groupName(g))}</h3>
+            <div style="overflow-x:auto"><table><thead><tr><th style="width:38%">Person</th>${kids.map((k) => `<th>${esc(k.avatar)} ${esc(k.name)}</th>`).join('')}${admin ? '<th></th>' : ''}</tr></thead><tbody>
+            ${groups[g].map((p) => {
+              const removable = admin && p.type === 'adult' && /^[12] /.test(p.group) && p.id !== state.me.user_id;
+              const isFriend = admin && p.type === 'child' && /^4 /.test(p.group);
+              return `<tr><td>${esc(p.avatar)} ${esc(p.name)}${p.from_family ? ` <span class="note">· ${esc(p.from_family)}</span>` : ''}${p.id === state.me.user_id ? ' <span class="note">(you)</span>' : ''}</td>
+              ${kids.map((k) => { const s = p.cells?.[k.id] || 'off'; return `<td><button class="cell ${s}" ${admin && (s === 'on' || s === 'off') ? '' : 'disabled'} data-k="${k.id}" data-t="${p.type}" data-i="${p.id}" data-s="${s}" aria-label="${esc(p.name)} and ${esc(k.name)}: ${label[s] || s}">${label[s] || s}</button></td>`; }).join('')}
+              ${admin ? `<td style="text-align:right">${removable ? `<button class="link danger-link" data-rmfam="${p.id}" data-name="${esc(p.name)}">Remove from family</button>` : isFriend ? `<button class="link danger-link" data-rmfriend="${p.id}" data-name="${esc(p.name)}">Remove friend</button>` : ''}</td>` : ''}</tr>`;
+            }).join('')}
+            </tbody></table></div>`).join('') : '<p class="empty">Nobody is on the list yet. Tap “Add a person” to start.</p>'}
+          <p class="note" style="margin-bottom:0">Tap a green or gray button to turn someone on or off for one kid. “Waiting” means the other family still has to approve. “Locked” means that grown-up's kid isn't friends with yours yet.</p>
+        </div>`;
+
       el.querySelectorAll('.cell:not([disabled])').forEach((b) => (b.onclick = () => act(async () => {
-        const on = b.dataset.s !== 'on';
-        const s = await rpc('set_person_access', { p_child: b.dataset.k, p_type: b.dataset.t, p_id: b.dataset.i, p_on: on });
+        const s = await rpc('set_person_access', { p_child: b.dataset.k, p_type: b.dataset.t, p_id: b.dataset.i, p_on: b.dataset.s !== 'on' });
         b.dataset.s = s; b.className = 'cell ' + s; b.textContent = label[s] || s;
       })));
+      el.querySelectorAll('[data-rmfam]').forEach((b) => (b.onclick = () => {
+        if (!confirm(`Remove ${b.dataset.name} from ${f.name}? They won't be able to call or message your kids anymore.`)) return;
+        act(async () => { await rpc('remove_family_member', { p_family: f.id, p_user: b.dataset.rmfam }); await load(); state.tab = 'people'; render(); }, 'Removed');
+      }));
+      el.querySelectorAll('[data-rmfriend]').forEach((b) => (b.onclick = () => {
+        if (!confirm(`Remove ${b.dataset.name} as a friend? They won't be able to call or message your kids.`)) return;
+        act(async () => {
+          for (const k of kids) { const s = people.find((p) => p.id === b.dataset.rmfriend)?.cells?.[k.id]; if (s === 'on' || s === 'pending') await rpc('set_person_access', { p_child: k.id, p_type: 'child', p_id: b.dataset.rmfriend, p_on: false }); }
+          await load(); state.tab = 'people'; render();
+        }, 'Friend removed');
+      }));
+      el.querySelectorAll('[data-fr]').forEach((b) => (b.onclick = () => act(async () => {
+        await rpc('respond_friend_request', { p_request: b.dataset.fr, p_approve: b.dataset.ok === '1' }); await load(); state.tab = 'people'; render();
+      }, b.dataset.ok === '1' ? 'Friend approved' : 'Request declined')));
+      el.querySelectorAll('[data-cancel]').forEach((b) => (b.onclick = () => act(async () => { await rpc('cancel_family_invite', { p_code: b.dataset.cancel }); renderPeople(); }, 'Invite cancelled')));
+      el.querySelectorAll('[data-share]').forEach((b) => (b.onclick = () => shareInvite(b.dataset.share)));
+      if ($('addPerson')) $('addPerson').onclick = () => openAdd();
     } catch (e) { el.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
   }
+
+  // ----- Add a person (step by step) -----
+  const inviteText = (code) => `You're invited to our family on Dingaloo, the safe calling app for kids.\n1. Get the app: https://dingaloo.com\n2. Open it and tap "I have an invite code"\n3. Enter this code: ${code}\n(Or open https://dingaloo.com/join.html?code=${code})`;
+  function shareInvite(code) {
+    const text = inviteText(code);
+    if (navigator.share) navigator.share({ title: 'Join our family on Dingaloo', text }).catch(() => {});
+    else navigator.clipboard?.writeText(text).then(() => toast('Invite copied. Paste it in a text or email.'));
+  }
+  function openAdd(step) {
+    const f = fam(), kids = f.children || [];
+    const m = $('modal'), body = $('modalBody');
+    m.classList.remove('hidden'); m.setAttribute('aria-hidden', 'false');
+    const kidOpts = kids.map((k) => `<option value="${k.id}">${esc(k.avatar)} ${esc(k.name)}</option>`).join('');
+    if (!step) {
+      body.innerHTML = `<h2 class="h2">Who are you adding?</h2>
+        <button class="choice" data-step="grownup"><span class="ci">👵</span><span><b>A grown-up</b><br><span class="note">Grandparent, aunt or uncle, babysitter, or your kids' other parent</span></span></button>
+        <button class="choice" data-step="friend"><span class="ci">🧒</span><span><b>My kid's friend</b><br><span class="note">Another kid who uses Dingaloo. You'll need their Dingaloo number and friend PIN.</span></span></button>
+        <button class="choice" data-step="device"><span class="ci">📱</span><span><b>My kid's phone or tablet</b><br><span class="note">Set up a new device, or one that was reset or reinstalled</span></span></button>
+        <button class="choice" data-step="kid"><span class="ci">➕</span><span><b>Another kid in my family</b><br><span class="note">A brother or sister who needs their own Dingaloo</span></span></button>`;
+      body.querySelectorAll('[data-step]').forEach((b) => (b.onclick = () => openAdd(b.dataset.step)));
+      return;
+    }
+    const back = `<button class="link" id="mBack">← Back</button>`;
+    if (step === 'grownup') {
+      body.innerHTML = `${back}<h2 class="h2">Add a grown-up</h2>
+        <label for="gRole">What can they do?</label>
+        <select id="gRole"><option value="relative">Call and message the kids (grandparent, sitter, relative)</option><option value="parent">Everything, like you (the kids' other parent)</option></select>
+        <label class="switch" style="margin-top:12px"><input type="checkbox" id="gAll" checked> They can reach all my kids right away</label>
+        <p class="note">You'll get a code to send them. It works once and lasts 7 days.</p>
+        <button class="btn" id="gMake" style="width:100%">Make invite code</button><div id="gOut"></div>`;
+      $('gMake').onclick = () => act(async () => {
+        const code = await rpc('create_family_invite', { p_family: f.id, p_role: $('gRole').value, p_all_kids: $('gAll').checked });
+        $('gOut').innerHTML = `<div class="howto"><p style="margin:0 0 6px"><b>Send them this code:</b></p><span class="code">${esc(code)}</span>
+          <ol><li>They download <b>Dingaloo</b> from the App Store or Google Play.</li><li>They open it and tap <b>“I have an invite code”</b>.</li><li>They create an account and type the code. That's it.</li></ol>
+          <div class="row"><button class="btn small" id="gShare">Text or email it</button><button class="btn ghost small" id="gCopy">Copy</button></div></div>`;
+        $('gShare').onclick = () => shareInvite(code);
+        $('gCopy').onclick = () => navigator.clipboard?.writeText(inviteText(code)).then(() => toast('Copied'));
+        $('gMake').disabled = true;
+      });
+    } else if (step === 'friend') {
+      body.innerHTML = `${back}<h2 class="h2">Add your kid's friend</h2>
+        <p class="note">Ask the friend's parent for their kid's <b>9-digit Dingaloo number</b> and <b>friend PIN</b>. They find them in the app or here on the Kids tab. Both families have to say yes.</p>
+        <label for="fKid">Which of your kids?</label><select id="fKid">${kidOpts}</select>
+        <label for="fNum">Friend's Dingaloo number</label><input id="fNum" inputmode="numeric" placeholder="123 456 789" maxlength="11">
+        <label for="fPin">Friend's PIN</label><input id="fPin" inputmode="numeric" maxlength="6" placeholder="6 digits">
+        <p class="err" id="fErr" role="alert"></p>
+        <button class="btn" id="fSend" style="width:100%">Send friend request</button>`;
+      $('fSend').onclick = async () => {
+        $('fErr').textContent = '';
+        try {
+          const r = await rpc('request_friend', { p_my_child: $('fKid').value, p_number: $('fNum').value.replace(/\D/g, ''), p_pin: $('fPin').value.trim() });
+          if (r.status === 'wrong' || r.status === 'locked') return ($('fErr').textContent = r.error || 'That number and PIN do not match.');
+          const msg = r.status === 'approved' ? `${r.friend_name} is now a friend.` : r.status === 'already' ? `${r.friend_name} is already a friend.` : `Request sent. ${r.friend_name}'s parent needs to approve it.`;
+          closeModal(); toast(msg); await load(); state.tab = 'people'; render();
+        } catch (e) { $('fErr').textContent = e.message; }
+      };
+    } else if (step === 'device') {
+      body.innerHTML = `${back}<h2 class="h2">Set up your kid's phone or tablet</h2>
+        <label for="dKid">Whose device is it?</label><select id="dKid">${kidOpts}</select>
+        <div id="dOut" class="howto"><p class="note">Loading code…</p></div>`;
+      const show = async () => {
+        const id = $('dKid').value; let c = await rpc('active_pairing_code', { p_child: id });
+        if (!c) { await rpc('create_pairing_code', { p_child: id }); c = await rpc('active_pairing_code', { p_child: id }); }
+        const k = kids.find((x) => x.id === id);
+        $('dOut').innerHTML = `<p style="margin:0 0 6px"><b>Setup code for ${esc(k.name)}:</b></p><span class="code">${esc(c.code)}</span>
+          <ol><li>On ${esc(k.name)}'s phone or tablet, install <b>Dingaloo</b>.</li><li>Open it and tap <b>“This is my kid's phone”</b>.</li><li>Type the code above, then choose a grown-up PIN.</li></ol>
+          <p class="note">Works once, until ${esc(when(c.expires_at))}. <button class="link" id="dNew">Make a new code</button></p>
+          <p class="note">Android phone? For a fully locked-down kid phone, use the QR setup in the app: Family → “Set up a new kid phone”.</p>`;
+        $('dNew').onclick = () => act(async () => { await rpc('renew_pairing_code', { p_child: id }); show(); }, 'New code ready');
+      };
+      if (!kids.length) $('dOut').innerHTML = '<p class="note">Add a kid first.</p>'; else { $('dKid').onchange = show; show().catch((e) => ($('dOut').innerHTML = `<p class="err">${esc(e.message)}</p>`)); }
+    } else if (step === 'kid') {
+      body.innerHTML = `${back}<h2 class="h2">Add a kid</h2>
+        <label for="kName">First name</label><input id="kName" maxlength="30">
+        <label for="kEmoji">Picture</label><select id="kEmoji">${['🐸', '🦊', '🐼', '🦁', '🐯', '🐨', '🐰', '🦄', '🐶', '🐱', '🐵', '🙂'].map((e) => `<option>${e}</option>`).join('')}</select>
+        <label for="kPin">Friend PIN (6 digits)</label><input id="kPin" inputmode="numeric" maxlength="6" placeholder="They share this with friends' parents">
+        <p class="err" id="kErr" role="alert"></p>
+        <button class="btn" id="kAdd" style="width:100%">Add kid</button>`;
+      $('kAdd').onclick = async () => {
+        const n = $('kName').value.trim(), pin = $('kPin').value.trim();
+        if (!n) return ($('kErr').textContent = 'Type a name.');
+        if (!/^\d{6}$/.test(pin)) return ($('kErr').textContent = 'The PIN must be 6 digits.');
+        try { await rpc('add_child', { p_family: f.id, p_name: n, p_avatar: $('kEmoji').value, p_pin: pin }); await load(); state.tab = 'people'; openAdd('device'); toast(`${n} added. Now set up their device.`); }
+        catch (e) { $('kErr').textContent = e.message; }
+      };
+    }
+    if ($('mBack')) $('mBack').onclick = () => openAdd();
+  }
+  function closeModal() { $('modal').classList.add('hidden'); $('modal').setAttribute('aria-hidden', 'true'); }
+  $('modalClose').onclick = closeModal;
+  $('modal').addEventListener('click', (e) => { if (e.target.id === 'modal') closeModal(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
 
   // ----- Messages -----
   async function renderMessages() {

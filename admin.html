@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Owner portal · Dingaloo</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="styles.css">
+<style>
+  body { background: #f3f5f2; margin: 0; }
+  .btn { font: 700 .95rem/1 var(--body); border: 0; border-radius: 10px; padding: 10px 14px; cursor: pointer; background: var(--call); color: #fff; text-decoration: none; display: inline-block; }
+  .btn:hover { background: var(--call-dark); }
+  .btn.ghost { background: #fff; color: var(--ink); border: 1.5px solid var(--line); }
+  .btn.danger { background: #fff; color: var(--sos); border: 1.5px solid #f3c3c5; }
+  .btn.small { padding: 7px 10px; font-size: .85rem; border-radius: 8px; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .link { background: none; border: 0; color: #2563c9; font: 700 .9rem var(--body); cursor: pointer; padding: 0; }
+  input, select { font: 400 1rem var(--body); padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); }
+  input:focus, select:focus { outline: none; border-color: var(--call); }
+  button:focus-visible, a:focus-visible { outline: 3px solid #8fd6b2; outline-offset: 2px; }
+  label { display: block; font-weight: 700; font-size: .9rem; margin: 12px 0 5px; }
+
+  .login { max-width: 420px; margin: 10vh auto; background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 28px; }
+  .login h1 { font: 800 2rem var(--display); margin: 8px 0 4px; }
+  .login input { width: 100%; }
+
+  .shell { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; }
+  .side { background: #13281e; color: #dfeee6; padding: 18px 14px; position: sticky; top: 0; height: 100vh; box-sizing: border-box; }
+  .side .brand { color: #fff; margin-bottom: 22px; display: flex; }
+  .side .who { font-size: .85rem; color: #9fbfae; margin-bottom: 18px; word-break: break-all; }
+  .nav { display: grid; gap: 2px; }
+  .nav button { text-align: left; background: none; border: 0; color: #dfeee6; font: 600 1rem var(--body); padding: 10px 12px; border-radius: 10px; cursor: pointer; }
+  .nav button[aria-current="page"] { background: #24442f; color: #fff; }
+  .nav button:hover { background: #1c3727; }
+  .side .foot { position: absolute; bottom: 18px; left: 14px; right: 14px; display: grid; gap: 8px; }
+  .side .foot a, .side .foot button { color: #9fbfae; font: 600 .9rem var(--body); background: none; border: 0; text-align: left; cursor: pointer; padding: 4px 12px; text-decoration: none; }
+
+  .main { padding: 22px 28px 60px; min-width: 0; }
+  .bar { display: flex; gap: 10px; align-items: center; margin-bottom: 22px; }
+  .bar input { flex: 1; font-size: 1.05rem; padding: 13px 16px; border-radius: 14px; }
+  h1.page { font: 800 1.9rem/1.1 var(--display); margin: 0 0 4px; }
+  .sub { color: var(--ink-soft); margin: 0 0 18px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .stat { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .stat b { display: block; font: 800 1.8rem/1.1 var(--display); }
+  .stat span { color: var(--ink-soft); font-size: .88rem; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+  .card h2 { font-size: 1.1rem; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+  th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { font-size: .82rem; color: var(--ink-soft); font-weight: 700; }
+  tr.clickable { cursor: pointer; }
+  tr.clickable:hover td { background: #f6faf8; }
+  .tag { display: inline-block; font-size: .78rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #eef1ee; color: var(--ink-soft); }
+  .tag.plus { background: #fff1c7; color: #7a5a00; }
+  .tag.bad { background: #fde3e4; color: #a3141c; }
+  .tag.ok { background: #e2f6ea; color: #126b3c; }
+  .muted { color: var(--ink-soft); }
+  .mono { font-family: ui-monospace, Menlo, monospace; font-size: .88rem; white-space: nowrap; }
+  td.nw, .nw { white-space: nowrap; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .back { margin-bottom: 12px; }
+  .lock { background: #fff7e0; border: 1px solid #f2d27a; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+  .reach { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill { display: inline-flex; gap: 6px; align-items: center; border: 1px solid var(--line); border-radius: 999px; padding: 4px 6px 4px 10px; font-size: .88rem; }
+  .pill button { border: 0; background: #f2f2f2; border-radius: 999px; width: 22px; height: 22px; cursor: pointer; color: var(--ink-soft); }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 12px; font-weight: 700; display: none; z-index: 30; }
+  .empty { color: var(--ink-soft); padding: 14px 0; }
+  .hidden { display: none !important; }
+  .err { color: var(--sos); font-weight: 700; min-height: 1.2em; }
+  @media (max-width: 860px) {
+    .shell { grid-template-columns: 1fr; }
+    .side { position: static; height: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .side .who, .side .foot { position: static; display: flex; margin: 0; }
+    .nav { display: flex; flex-wrap: wrap; }
+    .cols { grid-template-columns: 1fr; }
+    .main { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<section id="loginView" class="login hidden">
+  <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">🦘</span>Dingaloo</a>
+  <h1>Owner portal</h1>
+  <p class="muted">For Dingaloo staff only. Every action here is recorded.</p>
+  <form id="loginForm">
+    <label for="email">Email</label><input id="email" type="email" autocomplete="email" required>
+    <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+    <p class="err" id="loginErr" role="alert"></p>
+    <button class="btn" style="width:100%;padding:13px">Sign in</button>
+  </form>
+</section>
+
+<div id="app" class="shell hidden">
+  <aside class="side">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">🦘</span>Dingaloo</a>
+    <div class="who" id="who"></div>
+    <nav class="nav" aria-label="Owner portal">
+      <button data-view="home" aria-current="page">Overview</button>
+      <button data-view="families">Families</button>
+      <button data-view="people">Accounts</button>
+      <button data-view="audit">Audit log</button>
+    </nav>
+    <div class="foot"><a href="account.html">My family dashboard</a><button id="signOut">Sign out</button></div>
+  </aside>
+  <main class="main">
+    <form class="bar" id="searchForm" role="search">
+      <input id="q" type="search" placeholder="Search by email, name, family, Dingaloo number, or invite code" aria-label="Search accounts">
+      <button class="btn">Search</button>
+    </form>
+    <div id="view"></div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+(() => {
+  const sb = supabase.createClient('https://syricahopaerchudturc.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN5cmljYWhvcGFlcmNodWR0dXJjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4NjYzODEsImV4cCI6MjExMzQ0MjM4MX0._gwAXXYNnUAK6tyJUAHgHPYZd9K-NJYmRJQ3XfklYx0');
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const when = (iso) => iso ? new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—';
+  const day = (iso) => iso ? new Date(iso).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }) : '—';
+  const num = (n) => String(n || '').replace(/^(\d{3})(\d{3})(\d{3})$/, '$1 $2 $3');
+  const toast = (t) => { const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => (el.style.display = 'none'), 2600); };
+  async function rpc(n, a) { const { data, error } = await sb.rpc(n, a || {}); if (error) throw new Error(error.message); return data; }
+  async function act(fn, ok) { try { await fn(); if (ok) toast(ok); } catch (e) { alert(e.message); } }
+  const S = { owner: false, me: null };
+
+  // ---------- auth ----------
+  const insecure = location.protocol !== 'https:' && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  $('loginForm').onsubmit = async (e) => {
+    e.preventDefault(); $('loginErr').textContent = '';
+    if (insecure) return ($('loginErr').textContent = 'Use the secure address: https://dingaloo.com/admin.html');
+    const { error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('pw').value });
+    if (error) $('loginErr').textContent = 'Wrong email or password.'; else start();
+  };
+  $('signOut').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+
+  async function start() {
+    const { data } = await sb.auth.getSession();
+    if (!data.session) { $('loginView').classList.remove('hidden'); return; }
+    let admin = false; try { admin = await rpc('is_admin'); S.owner = await rpc('is_owner'); } catch {}
+    if (!admin) {
+      $('loginView').classList.remove('hidden');
+      $('loginErr').textContent = 'This account is not a Dingaloo staff account. Parents can use the family dashboard.';
+      await sb.auth.signOut(); return;
+    }
+    $('loginView').classList.add('hidden'); $('app').classList.remove('hidden');
+    $('who').textContent = (S.owner ? 'Owner · ' : 'Support · ') + data.session.user.email;
+    route();
+  }
+
+  // ---------- routing (hash, so Back works) ----------
+  document.querySelectorAll('.nav button').forEach((b) => (b.onclick = () => (location.hash = b.dataset.view)));
+  $('searchForm').onsubmit = (e) => { e.preventDefault(); const q = $('q').value.trim(); if (q.length >= 2) location.hash = 'search/' + encodeURIComponent(q); };
+  window.addEventListener('hashchange', route);
+  function route() {
+    const [v, arg] = (location.hash.slice(1) || 'home').split('/');
+    document.querySelectorAll('.nav button').forEach((b) => b.setAttribute('aria-current', b.dataset.view === v ? 'page' : 'false'));
+    const views = { home, families, people, audit, search: () => search(decodeURIComponent(arg || '')), family: () => family(arg), user: () => user(arg) };
+    $('view').innerHTML = '<p class="empty">Loading…</p>';
+    (views[v] || home)().catch((e) => ($('view').innerHTML = `<p class="err">${esc(e.message)}</p>`));
+    window.scrollTo(0, 0);
+  }
+
+  // ---------- tables ----------
+  const famTable = (list) => list.length ? `<table><thead><tr><th>Family</th><th>Plan</th><th>Grown-ups</th><th>Kids</th><th>Joined</th></tr></thead><tbody>
+    ${list.map((f) => `<tr class="clickable" data-go="family/${f.id}" tabindex="0"><td><b>${esc(f.name)}</b></td><td>${f.plus ? '<span class="tag plus">Plus</span>' : '<span class="tag">Free</span>'}</td><td>${f.grownups ?? ''}</td><td>${f.kids ?? ''}</td><td class="nw">${day(f.created_at)}</td></tr>`).join('')}</tbody></table>` : '<p class="empty">No families.</p>';
+  const userTable = (list) => list.length ? `<table><thead><tr><th>Name</th><th>Email</th><th>Families</th><th>Status</th><th>Joined</th></tr></thead><tbody>
+    ${list.map((u) => `<tr class="clickable" data-go="user/${u.id}" tabindex="0"><td><b>${esc(u.name || '—')}</b>${u.dingaloo_id ? `<div class="muted mono">${num(u.dingaloo_id)}</div>` : ''}</td><td>${esc(u.email || '—')}</td>
+      <td>${(u.families || []).map((f) => esc(f.name)).join(', ') || (u.families ? '<span class="muted">None</span>' : '')}</td>
+      <td>${u.suspended ? '<span class="tag bad">Suspended</span>' : '<span class="tag ok">Active</span>'}</td><td class="nw">${day(u.created_at)}</td></tr>`).join('')}</tbody></table>` : '<p class="empty">No accounts.</p>';
+  function wireRows() {
+    document.querySelectorAll('[data-go]').forEach((r) => { r.onclick = () => (location.hash = r.dataset.go); r.onkeydown = (e) => { if (e.key === 'Enter') location.hash = r.dataset.go; }; });
+  }
+
+  // ---------- views ----------
+  async function home() {
+    const [st, rec] = await Promise.all([rpc('admin_stats'), rpc('admin_recent', { p_limit: 8 })]);
+    const s = (n, l) => `<div class="stat"><b>${Number(n || 0).toLocaleString()}</b><span>${l}</span></div>`;
+    $('view').innerHTML = `<h1 class="page">Overview</h1><p class="sub">Everything happening on Dingaloo right now.</p>
+      <div class="stats">${s(st.families, 'Families')}${s(st.adults, 'Grown-up accounts')}${s(st.kids, 'Kids')}${s(st.kid_devices, 'Kid devices')}
+        ${s(st.paying, 'Paying subscribers')}${s(st.comped, 'Free Plus grants')}${s(st.calls_today, 'Calls today')}${s(st.new_families_7d, 'New families this week')}${s(st.sos_7d, 'SOS alerts this week')}</div>
+      <div><div class="card"><h2>Newest families <button class="link" data-go="families">See all</button></h2>${famTable(rec.families)}</div>
+      <div class="card"><h2>Newest accounts <button class="link" data-go="people">See all</button></h2>${userTable(rec.adults)}</div></div>`;
+    wireRows();
+  }
+  async function families() {
+    const rec = await rpc('admin_recent', { p_limit: 100 });
+    $('view').innerHTML = `<h1 class="page">Families</h1><p class="sub">The 100 newest. Use search above to find any family by name, a member's email, or a kid's Dingaloo number.</p><div class="card">${famTable(rec.families)}</div>`;
+    wireRows();
+  }
+  async function people() {
+    const rec = await rpc('admin_recent', { p_limit: 100 });
+    $('view').innerHTML = `<h1 class="page">Accounts</h1><p class="sub">The 100 newest grown-up accounts. Search by email or name above.</p><div class="card">${userTable(rec.adults)}</div>`;
+    wireRows();
+  }
+  async function search(q) {
+    $('q').value = q;
+    const r = await rpc('admin_search', { p_query: q, p_limit: 50 });
+    const fams = r.filter((x) => x.kind === 'family'), users = r.filter((x) => x.kind === 'adult'), kids = r.filter((x) => x.kind === 'child');
+    $('view').innerHTML = `<h1 class="page">Results for “${esc(q)}”</h1><p class="sub">${r.length} found</p>
+      ${kids.length ? `<div class="card"><h2>Kids (by Dingaloo number)</h2><table><thead><tr><th>Kid</th><th>Number</th><th>Family</th></tr></thead><tbody>${kids.map((k) => `<tr class="clickable" data-go="family/${k.family_id}" tabindex="0"><td><b>${esc(k.name)}</b></td><td class="mono">${num(k.ring_number)}</td><td>${esc(k.family_name)}</td></tr>`).join('')}</tbody></table></div>` : ''}
+      ${users.length ? `<div class="card"><h2>Accounts</h2>${userTable(users)}</div>` : ''}
+      ${fams.length ? `<div class="card"><h2>Families</h2>${famTable(fams)}</div>` : ''}
+      ${!r.length ? '<div class="card"><p class="empty">Nothing matched. Try a full email, part of a family name, or a 9-digit Dingaloo number.</p></div>' : ''}`;
+    wireRows();
+  }
+  async function user(id) {
+    const r = await rpc('admin_search', { p_query: id, p_limit: 1 });
+    const u = r.find((x) => x.kind === 'adult');
+    if (!u) throw new Error('Account not found');
+    $('view').innerHTML = `<button class="link back" onclick="history.back()">← Back</button>
+      <h1 class="page">${esc(u.name || u.email)}</h1><p class="sub">${esc(u.email)} · joined ${day(u.created_at)}${u.dingaloo_id ? ` · Dingaloo ID <span class="mono">${num(u.dingaloo_id)}</span>` : ''}</p>
+      <div class="cols"><div class="card"><h2>Families</h2>${(u.families || []).length ? `<table><tbody>${u.families.map((f) => `<tr class="clickable" data-go="family/${f.id}" tabindex="0"><td><b>${esc(f.name)}</b></td><td>${f.role === 'parent' ? 'Family Admin' : 'Member'}</td></tr>`).join('')}</tbody></table>` : '<p class="empty">Not in any family.</p>'}</div>
+      <div class="card"><h2>Account status</h2><p>${u.suspended ? '<span class="tag bad">Suspended</span> This person cannot call, message or sign in to use Dingaloo.' : '<span class="tag ok">Active</span>'}</p>
+        ${S.owner ? (u.suspended ? `<button class="btn" id="unsus">Turn account back on</button>` : `<label for="why">Reason</label><input id="why" style="width:100%" placeholder="Why are you suspending this account?"><button class="btn danger" id="sus" style="margin-top:10px">Suspend account</button>`) : '<p class="muted">Only the owner can suspend accounts.</p>'}</div></div>`;
+    wireRows();
+    if ($('sus')) $('sus').onclick = () => { const w = $('why').value.trim(); if (!w) return alert('Type a reason first.'); if (confirm('Suspend this account?')) act(async () => { await rpc('admin_set_suspended', { p_user: id, p_suspended: true, p_reason: w }); route(); }, 'Account suspended'); };
+    if ($('unsus')) $('unsus').onclick = () => act(async () => { await rpc('admin_set_suspended', { p_user: id, p_suspended: false, p_reason: 'Restored from owner portal' }); route(); }, 'Account turned back on');
+  }
+
+  async function family(id) {
+    const [f, mv] = await Promise.all([rpc('admin_family', { p_family: id }), rpc('admin_manage_view', { p_family: id })]);
+    if (!f) throw new Error('Family not found');
+    const roleName = (r) => r === 'parent' ? 'Family Admin' : 'Member';
+    const activeGrants = (f.grants || []).filter((g) => !g.revoked_at && (!g.expires_at || new Date(g.expires_at) > new Date()));
+    $('view').innerHTML = `<button class="link back" onclick="history.back()">← Back</button>
+      <h1 class="page">${esc(f.name)} ${f.plus ? '<span class="tag plus">Plus</span>' : '<span class="tag">Free</span>'}</h1>
+      <p class="sub">Started ${day(f.created_at)} · ${f.recent_calls} calls in the last 30 days · <span class="mono">${esc(f.id)}</span></p>
+
+      <div class="card"><h2>Grown-ups</h2><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Subscription</th><th></th></tr></thead><tbody>
+        ${f.members.map((m) => `<tr><td><b>${esc(m.name || '—')}</b> ${m.suspended ? '<span class="tag bad">Suspended</span>' : ''}</td><td>${esc(m.email)}</td><td>${roleName(m.role)}</td>
+          <td>${m.subscription ? `${esc(m.subscription.product_id || m.subscription.plan || 'Plus')} ${m.subscription.active ? '<span class="tag ok">Active</span>' : '<span class="tag">Ended</span>'}` : '<span class="muted">None</span>'}</td>
+          <td style="text-align:right"><button class="link" data-go="user/${m.user_id}">Account</button></td></tr>`).join('')}</tbody></table></div>
+
+      <div class="card"><h2>Kids</h2>${f.children.length ? `<table><thead><tr><th>Kid</th><th>Dingaloo number</th><th>Devices</th><th>People they can reach</th><th>Location</th></tr></thead><tbody>
+        ${f.children.map((c) => `<tr><td><b>${esc(c.name)}</b></td><td class="mono">${num(c.ring_number)}</td><td>${c.devices}</td><td>${c.contacts}</td><td>${c.location_sharing ? 'On' : 'Off'}</td></tr>`).join('')}</tbody></table>` : '<p class="empty">No kids yet.</p>'}</div>
+
+      <div class="card"><h2>Who each kid can reach</h2>
+        ${mv.unlocked ? '' : `<div class="lock">Changing this family's people needs the family's permission. ${S.owner ? '' : 'Ask them to turn on “Let Dingaloo support help” in the app, or send them a code.'}</div>`}
+        ${mv.kids.map((k) => `<p style="margin:12px 0 6px"><b>${esc(k.name)}</b> <span class="muted mono">${num(k.ring_number)}</span></p>
+          <div class="reach">${k.reach.length ? k.reach.map((p) => `<span class="pill">${esc(p.name || 'Someone')}${mv.unlocked ? ` <button title="Remove ${esc(p.name)}" aria-label="Remove ${esc(p.name)} from ${esc(k.name)}'s list" data-unreach="${p.type}|${p.id}|${k.id}">×</button>` : ''}</span>`).join('') : '<span class="muted">Nobody yet</span>'}</div>`).join('') || '<p class="empty">No kids.</p>'}
+        ${mv.unlocked ? `<div class="row" style="margin-top:14px">
+          <select id="apUser">${f.members.map((m) => `<option value="${m.user_id}">${esc(m.name || m.email)}</option>`).join('')}</select>
+          <span class="muted">can reach</span>
+          <select id="apKid">${f.children.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select>
+          <button class="btn small" id="apGo">Allow</button></div>` : ''}
+      </div>
+
+      <div class="cols">
+        <div class="card"><h2>Plan</h2>
+          ${activeGrants.length ? activeGrants.map((g) => `<p>Free Plus: ${esc(g.reason || '')} · ${g.expires_at ? 'until ' + day(g.expires_at) : 'forever'} <button class="link" data-revoke="${g.id}">Remove</button></p>`).join('') : '<p class="muted">No free Plus grants.</p>'}
+          <div class="row"><select id="gDays"><option value="30">30 days</option><option value="90">90 days</option><option value="365">1 year</option><option value="36500">Forever</option></select>
+            <input id="gWhy" placeholder="Reason (e.g. support credit)" style="flex:1;min-width:160px"><button class="btn small" id="gGo">Give free Plus</button></div>
+        </div>
+        <div class="card"><h2>Support access</h2>
+          <p>${mv.unlocked ? `<span class="tag ok">On</span> ${mv.support_until ? 'until ' + when(mv.support_until) : ''}${S.owner ? ' (owner: always on)' : ''}` : '<span class="tag">Off</span>'}</p>
+          <p class="muted">Send a 6-digit code to the family's app. When they read it to you, type it here to turn on support for 24 hours.</p>
+          <div class="row"><button class="btn ghost small" id="scSend">Send code to family</button><input id="scCode" inputmode="numeric" maxlength="8" placeholder="Code" style="width:110px"><button class="btn small" id="scGo">Turn on</button></div>
+          ${mv.unlocked ? `<p style="margin-top:14px"><button class="btn ghost small" id="invGo">Make an invite code for this family</button> <span id="invOut"></span></p>` : ''}
+        </div>
+      </div>
+
+      <div class="cols">
+        <div class="card"><h2>Recent alerts</h2>${f.alerts.length ? `<table><tbody>${f.alerts.map((a) => `<tr><td><span class="tag ${a.kind === 'sos' ? 'bad' : ''}">${esc(a.kind)}</span></td><td>${esc(a.message)}</td><td class="muted">${when(a.created_at)}</td></tr>`).join('')}</tbody></table>` : '<p class="empty">No alerts.</p>'}</div>
+        <div class="card"><h2>Family activity</h2>${mv.activity.length ? `<table><tbody>${mv.activity.map((a) => `<tr><td>${esc(a.details)}<div class="muted">${esc(a.who || '')}</div></td><td class="muted">${when(a.at)}</td></tr>`).join('')}</tbody></table>` : '<p class="empty">No activity.</p>'}</div>
+      </div>
+      <p class="muted">Private messages and call contents are never shown here. Viewing this family was recorded in the audit log.</p>`;
+    wireRows();
+    const doAct = (action, p, ok) => act(async () => { await rpc('admin_family_action', { p_family: id, p_action: action, p }); route(); }, ok);
+    document.querySelectorAll('[data-unreach]').forEach((b) => (b.onclick = () => {
+      const [type, who, kid] = b.dataset.unreach.split('|');
+      if (!confirm('Remove this person from the kid’s list?')) return;
+      if (type === 'adult') doAct('unapprove_adult', { user_id: who, child_id: kid }, 'Removed');
+      else doAct('remove_friend', { child_id: kid, other_child_id: who }, 'Friend removed');
+    }));
+    if ($('apGo')) $('apGo').onclick = () => doAct('approve_adult', { user_id: $('apUser').value, child_id: $('apKid').value }, 'Allowed');
+    document.querySelectorAll('[data-revoke]').forEach((b) => (b.onclick = () => act(async () => { await rpc('admin_revoke_grant', { p_grant: b.dataset.revoke }); route(); }, 'Grant removed')));
+    $('gGo').onclick = () => { const why = $('gWhy').value.trim(); if (!why) return alert('Type a reason first.'); act(async () => { await rpc('admin_grant_plus', { p_family: id, p_days: +$('gDays').value, p_reason: why }); route(); }, 'Free Plus given'); };
+    $('scSend').onclick = () => act(async () => { await rpc('admin_request_support_code', { p_family: id }); }, 'Code sent to the family. It lasts 15 minutes.');
+    $('scGo').onclick = () => act(async () => { await rpc('admin_redeem_support_code', { p_family: id, p_code: $('scCode').value.trim() }); route(); }, 'Support access is on');
+    if ($('invGo')) $('invGo').onclick = () => act(async () => { const r = await rpc('admin_family_action', { p_family: id, p_action: 'invite', p: { role: 'relative' } }); $('invOut').innerHTML = `<span class="mono" style="font-size:1.1rem"><b>${esc(r.code)}</b></span>`; });
+  }
+
+  async function audit() {
+    const list = await rpc('admin_audit_log', { p_limit: 200 });
+    $('view').innerHTML = `<h1 class="page">Audit log</h1><p class="sub">Every staff action, newest first.</p><div class="card">${list.length ? `<table><thead><tr><th>When</th><th>Action</th><th>Target</th><th>Details</th></tr></thead><tbody>
+      ${list.map((a) => `<tr><td class="muted">${when(a.created_at)}</td><td><b>${esc(a.action)}</b></td><td class="mono">${a.target && /^[0-9a-f-]{36}$/.test(a.target) ? `<button class="link mono" data-go="family/${esc(a.target)}">${esc(a.target.slice(0, 8))}…</button>` : esc(a.target || '')}</td><td class="muted">${esc(a.details ? JSON.stringify(a.details) : '')}</td></tr>`).join('')}</tbody></table>` : '<p class="empty">Nothing yet.</p>'}</div>`;
+    wireRows();
+  }
+
+  start();
+})();
+</script>
+</body>
+</html>

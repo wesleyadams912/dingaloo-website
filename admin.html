@@ -181,8 +181,8 @@
     const [st, rec] = await Promise.all([rpc('admin_stats'), rpc('admin_recent', { p_limit: 8 })]);
     const s = (n, l) => `<div class="stat"><b>${Number(n || 0).toLocaleString()}</b><span>${l}</span></div>`;
     $('view').innerHTML = `<h1 class="page">Overview</h1><p class="sub">Everything happening on Dingaloo right now.</p>
-      <div class="stats">${s(st.families, 'Families')}${s(st.adults, 'Grown-up accounts')}${s(st.kids, 'Kids')}${s(st.kid_devices, 'Kid devices')}
-        ${s(st.paying, 'Paying subscribers')}${s(st.comped, 'Free Plus grants')}${s(st.calls_today, 'Calls today')}${s(st.new_families_7d, 'New families this week')}${s(st.sos_7d, 'SOS alerts this week')}</div>
+      <div class="stats">${s(st.families, 'Families')}${s(st.adults, 'Grown-up accounts (with email)')}${s(st.adults_in_family, 'Grown-ups in a family')}${s(st.kids, 'Kids')}${s(st.kid_devices, 'Kid phones & tablets connected')}
+        ${s(st.paying, 'Paying subscribers (App Store & Google Play)')}${s(st.comped, 'Free Plus grants')}${s(st.calls_today, 'Calls today')}${s(st.new_families_7d, 'New families this week')}${s(st.new_adults_7d, 'New sign-ups this week')}${s(st.sos_7d, 'SOS alerts this week')}</div>
       <div><div class="card"><h2>Newest families <button class="link" data-go="families">See all</button></h2>${famTable(rec.families)}</div>
       <div class="card"><h2>Newest accounts <button class="link" data-go="people">See all</button></h2>${userTable(rec.adults)}</div></div>`;
     wireRows();

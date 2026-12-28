@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Be first to get Dingaloo</title>
+<meta name="description" content="Dingaloo is coming to iPhone and Android. Leave your email and we'll send you the download link the day it goes live." />
+<meta property="og:title" content="Be the first to get Dingaloo" />
+<meta property="og:description" content="The first phone that only rings for family. Coming to iPhone and Android. Get the download link on launch day." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://dingaloo.com/early" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='28' fill='%232bb673'/><text x='50' y='70' font-size='62' text-anchor='middle'>🦘</text></svg>" />
+<link rel="stylesheet" href="styles.css" />
+<style>
+  .early { max-width: 620px; margin: 0 auto; padding: 32px 0 72px; }
+  .early h1 { font-family: var(--display); font-size: clamp(2.2rem, 6vw, 3.4rem); line-height: 1.05; margin: 0 0 14px; }
+  .early .lede { font-size: 1.15rem; color: var(--ink-soft); margin: 0 0 26px; }
+  .signup { background: var(--white); border: 2px solid var(--line); border-radius: 28px; padding: 26px; }
+  .signup label.f { display: block; font-weight: 700; margin: 0 0 8px; }
+  .signup input[type=email] { width: 100%; box-sizing: border-box; font: inherit; padding: 15px 18px; border-radius: 16px; border: 2px solid var(--line); }
+  .signup input[type=email]:focus-visible { outline: 3px solid var(--call); outline-offset: 2px; }
+  .plat { display: flex; gap: 10px; flex-wrap: wrap; margin: 6px 0 20px; border: 0; padding: 0; }
+  .plat legend { font-weight: 700; margin-bottom: 8px; padding: 0; }
+  .plat label { flex: 1 1 140px; display: flex; align-items: center; gap: 10px; border: 2px solid var(--line); border-radius: 16px; padding: 12px 14px; cursor: pointer; }
+  .plat label:has(input:checked) { border-color: var(--call); background: #eaf8f1; }
+  .signup .btn { width: 100%; justify-content: center; font-size: 1.1rem; }
+  .small { font-size: .92rem; color: var(--ink-soft); margin: 14px 0 0; }
+  .promise { list-style: none; padding: 0; margin: 30px 0 0; display: grid; gap: 12px; }
+  .promise li { display: flex; gap: 12px; align-items: flex-start; }
+  .promise b { display: block; }
+  .msg { margin: 14px 0 0; font-weight: 700; }
+  .msg.err { color: var(--sos); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="nav">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">🦘</span>Dingaloo</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="/#how">How it works</a>
+      <a href="/#safety">Safety</a>
+      <a href="support.html">Help</a>
+    </nav>
+  </header>
+
+  <main class="early">
+    <h1>Be the first to get Dingaloo.</h1>
+    <p class="lede">Dingaloo is coming soon to iPhone and Android. Leave your email and we'll send you the download link the day it goes live. One email, no spam.</p>
+
+    <form class="signup" id="early-form" novalidate>
+      <p style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave empty <input name="company" tabindex="-1" autocomplete="off" /></label></p>
+      <label class="f" for="email">Your email</label>
+      <input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" />
+      <fieldset class="plat" style="margin-top:18px">
+        <legend>Your kid's phone or tablet</legend>
+        <label><input type="radio" name="platform" value="iphone" /> iPhone or iPad</label>
+        <label><input type="radio" name="platform" value="android" /> Android</label>
+        <label><input type="radio" name="platform" value="both" /> Both</label>
+      </fieldset>
+      <button class="btn call" type="submit">Tell me when it's live</button>
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+      <p class="small">We only use your email to tell you Dingaloo is ready. Unsubscribe anytime. <a href="privacy.html">Privacy policy</a></p>
+    </form>
+
+    <ul class="promise">
+      <li><span aria-hidden="true">📞</span><span><b>Only approved people get through</b>Kids call, video chat and message the family and friends you choose. Everyone else is blocked.</span></li>
+      <li><span aria-hidden="true">🆘</span><span><b>SOS and location for parents</b>One button alerts every parent at once, with the phone's location.</span></li>
+      <li><span aria-hidden="true">🙅</span><span><b>No ads, ever</b>We never sell your family's data. Free to start.</span></li>
+    </ul>
+  </main>
+</div>
+
+<script>
+document.getElementById('early-form').addEventListener('submit', async function (ev) {
+  ev.preventDefault();
+  var f = ev.target, b = f.querySelector('button'), m = document.getElementById('msg');
+  m.className = 'msg'; m.textContent = '';
+  if (!f.email.value || !f.email.checkValidity()) { m.className = 'msg err'; m.textContent = 'Enter a valid email address.'; f.email.focus(); return; }
+  var p = f.querySelector('input[name=platform]:checked');
+  var src = new URLSearchParams(location.search).get('src') || (document.referrer.includes('facebook') ? 'facebook' : 'website');
+  b.disabled = true; b.textContent = 'Adding you…';
+  try {
+    var K = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN5cmljYWhvcGFlcmNodWR0dXJjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4NjYzODEsImV4cCI6MjExMzQ0MjM4MX0._gwAXXYNnUAK6tyJUAHgHPYZd9K-NJYmRJQ3XfklYx0';
+    var r = await fetch('https://syricahopaerchudturc.supabase.co/rest/v1/rpc/join_launch_list', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: K, Authorization: 'Bearer ' + K },
+      body: JSON.stringify({ p_email: f.email.value, p_company: f.company.value, p_platform: p ? p.value : null, p_source: src })
+    });
+    if (!r.ok) throw new Error();
+    location.href = '/thanks.html';
+  } catch (e) {
+    b.disabled = false; b.textContent = "Tell me when it's live";
+    m.className = 'msg err'; m.textContent = 'That didn\u2019t go through. Check your email address and try again, or write to hello@dingaloo.com.';
+  }
+});
+</script>
+</body>
+</html>

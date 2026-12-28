@@ -220,7 +220,7 @@
 <section class="block final" id="get">
   <div class="wrap">
     <h2>Give them a phone. Keep the world out.</h2>
-    <p class="sub">Dingaloo arrives on the App Store and Google Play in January 2027. Leave your email and we'll send you the link on launch day.</p>
+    <p class="sub">Dingaloo is coming soon to iPhone and Android. Leave your email and we'll send you the download link the day it goes live.</p>
     <form class="stores" name="launch" id="launch-form" method="POST" action="/thanks.html">
       <p style="position:absolute;left:-9999px"><label>Leave empty <input name="company" /></label></p>
       <label class="sr" for="email" style="position:absolute;left:-9999px">Email address</label>
@@ -274,7 +274,7 @@ document.getElementById('launch-form').addEventListener('submit', async function
     var r = await fetch('https://syricahopaerchudturc.supabase.co/rest/v1/rpc/join_launch_list', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', apikey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN5cmljYWhvcGFlcmNodWR0dXJjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4NjYzODEsImV4cCI6MjExMzQ0MjM4MX0._gwAXXYNnUAK6tyJUAHgHPYZd9K-NJYmRJQ3XfklYx0', Authorization: 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN5cmljYWhvcGFlcmNodWR0dXJjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4NjYzODEsImV4cCI6MjExMzQ0MjM4MX0._gwAXXYNnUAK6tyJUAHgHPYZd9K-NJYmRJQ3XfklYx0' },
-      body: JSON.stringify({ p_email: f.email.value, p_company: f.company.value })
+      body: JSON.stringify({ p_email: f.email.value, p_company: f.company.value, p_source: 'website' })
     });
     if (!r.ok) throw new Error();
     location.href = '/thanks.html';

@@ -100,6 +100,7 @@
       <button data-view="home" aria-current="page">Overview</button>
       <button data-view="families">Families</button>
       <button data-view="people">Accounts</button>
+      <button data-view="launch">Launch email</button>
       <button data-view="audit">Audit log</button>
     </nav>
     <div class="foot"><a href="account.html">My family dashboard</a><button id="signOut">Sign out</button></div>
@@ -148,7 +149,7 @@
       await sb.auth.signOut(); return;
     }
     $('loginView').classList.add('hidden'); $('app').classList.remove('hidden');
-    $('who').textContent = (S.owner ? 'Owner · ' : 'Support · ') + data.session.user.email;
+    S.email = data.session.user.email; $('who').textContent = (S.owner ? 'Owner · ' : 'Support · ') + data.session.user.email;
     route();
   }
 
@@ -159,7 +160,7 @@
   function route() {
     const [v, arg] = (location.hash.slice(1) || 'home').split('/');
     document.querySelectorAll('.nav button').forEach((b) => b.setAttribute('aria-current', b.dataset.view === v ? 'page' : 'false'));
-    const views = { home, families, people, audit, search: () => search(decodeURIComponent(arg || '')), family: () => family(arg), user: () => user(arg) };
+    const views = { home, families, people, audit, launch, search: () => search(decodeURIComponent(arg || '')), family: () => family(arg), user: () => user(arg) };
     $('view').innerHTML = '<p class="empty">Loading…</p>';
     (views[v] || home)().catch((e) => ($('view').innerHTML = `<p class="err">${esc(e.message)}</p>`));
     window.scrollTo(0, 0);
@@ -283,6 +284,31 @@
     $('scSend').onclick = () => act(async () => { await rpc('admin_request_support_code', { p_family: id }); }, 'Code sent to the family. It lasts 15 minutes.');
     $('scGo').onclick = () => act(async () => { await rpc('admin_redeem_support_code', { p_family: id, p_code: $('scCode').value.trim() }); route(); }, 'Support access is on');
     if ($('invGo')) $('invGo').onclick = () => act(async () => { const r = await rpc('admin_family_action', { p_family: id, p_action: 'invite', p: { role: 'relative' } }); $('invOut').innerHTML = `<span class="mono" style="font-size:1.1rem"><b>${esc(r.code)}</b></span>`; });
+  }
+
+  async function callLaunch(body) {
+    const { data, error } = await sb.functions.invoke('send-launch-email', { body });
+    if (error) { let m = error.message; try { m = (await error.context.json()).error || m; } catch {} throw new Error(m); }
+    return data;
+  }
+  async function launch() {
+    if (!S.owner) { $('view').innerHTML = '<p class="err">Only the owner can send the launch email.</p>'; return; }
+    const c = await callLaunch({ mode: 'count' });
+    $('view').innerHTML = `<h1 class="page">Launch email</h1>
+      <p class="sub">One email to everyone on the launch list, with the App Store and Google Play links. Each person gets it once.</p>
+      <div class="card"><h2>Launch list</h2><p><b>${c.total}</b> people signed up. <b>${c.waiting}</b> haven't been emailed yet.</p></div>
+      <div class="card"><h2>Launch-list gift codes (optional)</h2>
+        <p class="muted">Paste the 90-day codes once they're made. Leave blank to send without a code.</p>
+        <p><label>iPhone code <input id="cIos" placeholder="e.g. DINGALOO90"></label></p>
+        <p><label>Android code <input id="cAnd" placeholder="e.g. DINGALOO90"></label></p></div>
+      <div class="card"><h2>1. Send yourself a test</h2>
+        <p><input id="tTo" type="email" value="${esc(S.email || '')}" aria-label="Test email address"> <button class="btn" id="tGo">Send test</button></p></div>
+      <div class="card"><h2>2. Send to everyone</h2>
+        <p class="muted">Only do this once Dingaloo is live in the stores.</p>
+        <button class="btn" id="aGo" ${c.waiting ? '' : 'disabled'}>Send to ${c.waiting} people</button></div>`;
+    const codes = () => ({ code_ios: $('cIos').value.trim(), code_android: $('cAnd').value.trim() });
+    $('tGo').onclick = () => act(async () => { await callLaunch({ mode: 'test', test_to: $('tTo').value.trim(), ...codes() }); }, 'Test sent. Check your inbox.');
+    $('aGo').onclick = () => { if (confirm(`Send the launch email to ${c.waiting} people now? This can't be undone.`)) act(async () => { const r = await callLaunch({ mode: 'send_all', ...codes() }); toast(`Sent to ${r.sent} people`); route(); }); };
   }
 
   async function audit() {

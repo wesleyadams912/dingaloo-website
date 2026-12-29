@@ -41,7 +41,8 @@
       </div>
 
       <div class="phone-stage">
-        <div class="phone" role="img" aria-label="The Dingaloo kid screen: big pictures of approved family members">
+        <div class="phone" role="group" aria-label="Practice demo of the Dingaloo kid screen. No real call is made.">
+          <span class="demo-badge" aria-hidden="true">DEMO</span>
           <div class="screen">
             <div class="screen-top"><span class="me" aria-hidden="true">🐸</span>Hi Ryker! 👋</div>
             <div class="roo-tip">🦘 Tap a picture to call someone you love!</div>
@@ -55,16 +56,33 @@
             <div class="calling" aria-live="polite">
               <span class="face" id="callFace">👵</span>
               <span class="who" id="callWho">Grandma</span>
-              <span class="status">Ringing…</span>
-              <button class="hang" id="hang" aria-label="Hang up">📞</button>
+              <span class="status">Pretend ringing… (demo)</span>
+              <span class="demo-note">This is only a demo. No one is being called.</span>
+              <button class="hang" id="hang" aria-label="End the demo call">📞</button>
             </div>
           </div>
         </div>
-        <p class="stage-hint">Try it: tap a face.</p>
+        <p class="stage-hint"><b>Practice demo:</b> tap or press Enter on a face to see what your child sees. No real call is made.</p>
       </div>
     </section>
   </main>
 </div>
+
+<section class="block white" id="real-app">
+  <div class="wrap">
+    <h2>See the real app</h2>
+    <p class="sub">A 30-second look, plus screenshots from a real Android phone running Dingaloo.</p>
+    <video class="real-video" controls playsinline preload="metadata" poster="media/dingaloo-30s-poster.jpg">
+      <source src="media/dingaloo-30s.mp4" type="video/mp4">
+      <a href="media/dingaloo-30s.mp4">Watch the 30-second video</a>
+    </video>
+    <div class="shots">
+      <figure><img src="media/app-kid.jpg" alt="Kid screen: a big picture button to call an approved person, and a red Hold for help button" loading="lazy" width="540" height="1080"><figcaption>Kid screen: tap a picture to call</figcaption></figure>
+      <figure><img src="media/app-parent.jpg" alt="Parent dashboard: child's last location time and battery, voice messages, kids you can call, and family settings" loading="lazy" width="540" height="1080"><figcaption>Parent dashboard</figcaption></figure>
+      <figure><img src="media/app-call.jpg" alt="A real Dingaloo call ringing, with mute, hang up and speaker buttons" loading="lazy" width="540" height="1080"><figcaption>A real call ringing</figcaption></figure>
+    </div>
+  </div>
+</section>
 
 <section class="block white" id="how">
   <div class="wrap">
@@ -263,7 +281,12 @@
     calling.classList.add('on');
     document.getElementById('hang').focus();
   }));
-  document.getElementById('hang').addEventListener('click', () => calling.classList.remove('on'));
+  let lastTile = null;
+  const tiles = document.querySelector('.tiles');
+  document.querySelectorAll('.tile').forEach((t) => t.addEventListener('click', () => { lastTile = t; tiles.inert = true; }));
+  function endDemo() { calling.classList.remove('on'); tiles.inert = false; if (lastTile) lastTile.focus(); }
+  document.getElementById('hang').addEventListener('click', endDemo);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && calling.classList.contains('on')) endDemo(); });
 </script>
 <script>
 document.getElementById('launch-form').addEventListener('submit', async function (ev) {

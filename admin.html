@@ -232,10 +232,19 @@
       <h1 class="page">${esc(f.name)} ${f.plus ? '<span class="tag plus">Plus</span>' : '<span class="tag">Free</span>'}</h1>
       <p class="sub">Started ${day(f.created_at)} · ${f.recent_calls} calls in the last 30 days · <span class="mono">${esc(f.id)}</span></p>
 
+      <div class="card" style="border:2px solid var(--call)"><h2>Add a person to ${esc(f.name)}</h2>
+        ${mv.unlocked ? `<p class="muted" style="margin:0 0 4px">Pick what they can do, then send them the code. They don't need an account yet.</p>
+          <div class="row" style="align-items:end">
+            <div><label for="adName">Their name (for your message)</label><input id="adName" maxlength="40" placeholder="e.g. Grandma"></div>
+            <div><label for="adRole">What can they do?</label><select id="adRole"><option value="relative">Call and message the kids</option><option value="parent">Family Admin: manage everything</option></select></div>
+            <button class="btn" id="adGo" style="padding:13px 18px">Make their code</button></div>
+          <label style="font-weight:400"><input type="checkbox" id="adAll" checked> They can reach all the kids right away</label>
+          <div id="adOut" aria-live="polite"></div>` : `<p class="lock" style="margin:0">You need the family's OK first. Use <b>Support access</b> further down this page to send them a code.</p>`}</div>
+
       <div class="card"><h2>Grown-ups</h2><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Subscription</th><th></th></tr></thead><tbody>
-        ${f.members.map((m) => `<tr><td><b>${esc(m.name || '—')}</b> ${m.suspended ? '<span class="tag bad">Suspended</span>' : ''}</td><td>${esc(m.email)}</td><td>${roleName(m.role)}</td>
+        ${f.members.map((m) => `<tr><td><b>${esc(m.name || '—')}</b> ${m.suspended ? '<span class="tag bad">Suspended</span>' : ''}</td><td>${esc(m.email)}</td><td>${mv.unlocked ? `<select data-role="${m.user_id}" aria-label="Role for ${esc(m.name || m.email)}" style="padding:6px 8px"><option value="parent" ${m.role === 'parent' ? 'selected' : ''}>Family Admin</option><option value="relative" ${m.role === 'relative' ? 'selected' : ''}>Member</option></select>` : roleName(m.role)}</td>
           <td>${m.subscription ? `${esc(m.subscription.product_id || m.subscription.plan || 'Plus')} ${m.subscription.active ? '<span class="tag ok">Active</span>' : '<span class="tag">Ended</span>'}` : '<span class="muted">None</span>'}</td>
-          <td style="text-align:right"><button class="link" data-go="user/${m.user_id}">Account</button></td></tr>`).join('')}</tbody></table></div>
+          <td style="text-align:right"><button class="link" data-go="user/${m.user_id}">Account</button>${mv.unlocked ? ` &nbsp; <button class="link" style="color:var(--sos)" data-rmmember="${m.user_id}" data-name="${esc(m.name || m.email)}">Remove</button>` : ''}</td></tr>`).join('')}</tbody></table></div>
 
       <div class="card"><h2>Kids</h2>${f.children.length ? `<table><thead><tr><th>Kid</th><th>Dingaloo number</th><th>Devices</th><th>People they can reach</th><th>Location</th></tr></thead><tbody>
         ${f.children.map((c) => `<tr><td><b>${esc(c.name)}</b></td><td class="mono">${num(c.ring_number)}</td><td>${c.devices}</td><td>${c.contacts}</td><td>${c.location_sharing ? 'On' : 'Off'}</td></tr>`).join('')}</tbody></table>` : '<p class="empty">No kids yet.</p>'}</div>
@@ -278,6 +287,24 @@
       if (type === 'adult') doAct('unapprove_adult', { user_id: who, child_id: kid }, 'Removed');
       else doAct('remove_friend', { child_id: kid, other_child_id: who }, 'Friend removed');
     }));
+    document.querySelectorAll('[data-role]').forEach((b) => (b.onchange = () => {
+      if (b.value === 'parent' && !confirm('Make this person a Family Admin? They can manage the whole family and reach every kid.')) return route();
+      doAct('set_role', { user_id: b.dataset.role, role: b.value }, 'Role changed'); }));
+    document.querySelectorAll('[data-rmmember]').forEach((b) => (b.onclick = () => { if (confirm(`Remove ${b.dataset.name} from this family? They won't be able to call or message the kids.`)) doAct('remove_member', { user_id: b.dataset.rmmember }, 'Removed'); }));
+    if ($('adGo')) $('adGo').onclick = () => {
+      const role = $('adRole').value, all = $('adAll').checked, who = $('adName').value.trim();
+      if (role === 'parent' && !confirm('A Family Admin can manage the whole family and reach every kid. Make this code?')) return;
+      $('adGo').disabled = true;
+      act(async () => {
+        const r = await rpc('admin_family_action', { p_family: id, p_action: 'invite', p: { role, all_kids: all } });
+        const link = 'https://dingaloo.com/join.html?code=' + encodeURIComponent(r.code);
+        const msg = `Hi${who ? ' ' + who : ''}! You're invited to ${f.name} on Dingaloo, the safe calling app for kids.\n1. Get the app: https://dingaloo.com\n2. Open it and tap "I have an invite code"\n3. Enter this code: ${r.code}\nOr open ${link}`;
+        $('adOut').innerHTML = `<div class="lock" style="background:#eefaf3;border-color:#a9dfc2;margin:12px 0 0"><b>Code${who ? ' for ' + esc(who) : ''}:</b> <span class="mono" style="font-size:1.5rem"><b>${esc(r.code)}</b></span>
+          <p class="muted" style="margin:6px 0 10px">It works once. They show up under Grown-ups after they use it.</p>
+          <div class="row"><button class="btn small" id="adCopy">Copy message</button><a class="btn ghost small" href="sms:?&body=${encodeURIComponent(msg)}">Text it</a><a class="btn ghost small" href="mailto:?subject=${encodeURIComponent('Join ' + f.name + ' on Dingaloo')}&body=${encodeURIComponent(msg)}">Email it</a></div></div>`;
+        $('adCopy').onclick = () => navigator.clipboard.writeText(msg).then(() => toast('Copied. Paste it in a text or email.'), () => prompt('Copy this message:', msg));
+      }).finally(() => { if ($('adGo')) $('adGo').disabled = false; });
+    };
     if ($('apGo')) $('apGo').onclick = () => doAct('approve_adult', { user_id: $('apUser').value, child_id: $('apKid').value }, 'Allowed');
     document.querySelectorAll('[data-revoke]').forEach((b) => (b.onclick = () => act(async () => { await rpc('admin_revoke_grant', { p_grant: b.dataset.revoke }); route(); }, 'Grant removed')));
     $('gGo').onclick = () => { const why = $('gWhy').value.trim(); if (!why) return alert('Type a reason first.'); act(async () => { await rpc('admin_grant_plus', { p_family: id, p_days: +$('gDays').value, p_reason: why }); route(); }, 'Free Plus given'); };

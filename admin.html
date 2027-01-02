@@ -116,6 +116,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="qr.js"></script><script src="links.js"></script>
 <script>
 (() => {
   const sb = supabase.createClient('https://syricahopaerchudturc.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN5cmljYWhvcGFlcmNodWR0dXJjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4NjYzODEsImV4cCI6MjExMzQ0MjM4MX0._gwAXXYNnUAK6tyJUAHgHPYZd9K-NJYmRJQ3XfklYx0');
@@ -237,6 +238,7 @@
           <div class="row" style="align-items:end">
             <div><label for="adName">Their name (for your message)</label><input id="adName" maxlength="40" placeholder="e.g. Grandma"></div>
             <div><label for="adRole">What can they do?</label><select id="adRole"><option value="relative">Call and message the kids</option><option value="parent">Family Admin: manage everything</option></select></div>
+            <div><label for="adPhone">What phone do they have?</label><select id="adPhone"><option value="">Not sure</option><option value="ios">iPhone</option><option value="android">Android</option></select></div>
             <button class="btn" id="adGo" style="padding:13px 18px">Make their code</button></div>
           <label style="font-weight:400"><input type="checkbox" id="adAll" checked> They can reach all the kids right away</label>
           <div id="adOut" aria-live="polite"></div>` : `<p class="lock" style="margin:0">You need the family's OK first. Use <b>Support access</b> further down this page to send them a code.</p>`}</div>
@@ -297,10 +299,13 @@
       $('adGo').disabled = true;
       act(async () => {
         const r = await rpc('admin_family_action', { p_family: id, p_action: 'invite', p: { role, all_kids: all } });
-        const link = 'https://dingaloo.com/join.html?code=' + encodeURIComponent(r.code);
-        const msg = `Hi${who ? ' ' + who : ''}! You're invited to ${f.name} on Dingaloo, the safe calling app for kids.\n1. Get the app: https://dingaloo.com\n2. Open it and tap "I have an invite code"\n3. Enter this code: ${r.code}\nOr open ${link}`;
+        const ph = $('adPhone').value, link = DINGALOO.joinUrl(r.code, ph), get = DINGALOO.getUrl(ph);
+        const msg = `Hi${who ? ' ' + who : ''}! You're invited to ${f.name} on Dingaloo, the safe calling app for kids.\nTap this link. It helps you get the app and join: ${link}\nYour code is ${r.code}`;
         $('adOut').innerHTML = `<div class="lock" style="background:#eefaf3;border-color:#a9dfc2;margin:12px 0 0"><b>Code${who ? ' for ' + esc(who) : ''}:</b> <span class="mono" style="font-size:1.5rem"><b>${esc(r.code)}</b></span>
           <p class="muted" style="margin:6px 0 10px">It works once. They show up under Grown-ups after they use it.</p>
+          <div style="display:flex;gap:22px;flex-wrap:wrap;margin-bottom:14px"><div style="width:200px"><b>Scan this one</b><div class="muted" style="margin-bottom:6px">Gets the app and joins the family</div>${DINGALOO.qr(link, 'Scan to get the app and join')}</div>
+          <div style="width:200px"><b>App only</b><div class="muted" style="margin-bottom:6px">Just the download page</div>${DINGALOO.qr(get, 'Scan to open the download page')}</div></div>
+          ${ph === 'ios' && DINGALOO_LINKS.ios.status !== 'live' ? '<p class="lock">The iPhone app is not in the App Store yet, so they can sign up for an email but cannot install it today.</p>' : ''}
           <div class="row"><button class="btn small" id="adCopy">Copy message</button><a class="btn ghost small" href="sms:?&body=${encodeURIComponent(msg)}">Text it</a><a class="btn ghost small" href="mailto:?subject=${encodeURIComponent('Join ' + f.name + ' on Dingaloo')}&body=${encodeURIComponent(msg)}">Email it</a></div></div>`;
         $('adCopy').onclick = () => navigator.clipboard.writeText(msg).then(() => toast('Copied. Paste it in a text or email.'), () => prompt('Copy this message:', msg));
       }).finally(() => { if ($('adGo')) $('adGo').disabled = false; });

@@ -1,46 +1,98 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>You're invited · Dingaloo</title>
-<meta name="description" content="Join your family on Dingaloo, the safe calling app for kids.">
-<link rel="stylesheet" href="styles.css">
+<meta name="description" content="Dingaloo turns any phone or tablet into a safe kid phone. Your child can only call and message the people you approve. Real ringing, video calls, SOS, location, and no strangers." />
+<meta property="og:title" content="Dingaloo — the first phone that only rings for family" />
+<meta property="og:description" content="Turn any phone or tablet into a safe kid phone. Only people you approve can call or message your child." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://dingaloo.com/" />
+<meta name="robots" content="noindex" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='28' fill='%232bb673'/><text x='50' y='70' font-size='62' text-anchor='middle'>🦘</text></svg>" />
+<link rel="stylesheet" href="styles.css" />
 <style>
-  body { background: var(--paper); }
-  .wrap { width: min(560px, 100% - 32px); margin: 6vh auto; }
-  .card { background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 28px; }
-  h1 { font: 800 2.2rem/1.1 var(--display); margin: 10px 0 8px; }
-  .code { font: 800 2.4rem/1 var(--display); letter-spacing: .25em; background: #e6f7ee; border-radius: 14px; padding: 12px 16px; display: inline-block; user-select: all; margin: 6px 0 4px; }
-  ol { padding-left: 22px; line-height: 1.7; font-size: 1.08rem; }
-  .stores { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
-  .store { display: inline-block; background: #111; color: #fff; text-decoration: none; border-radius: 12px; padding: 12px 18px; font-weight: 700; }
-  .store:focus-visible { outline: 3px solid #8fd6b2; outline-offset: 2px; }
-  .note { color: var(--ink-soft); font-size: .95rem; }
+  .getgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin: 22px 0 30px; }
+  .dl { background: #fff; border: 2px solid var(--line); border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 8px; }
+  .dl.mine { border-color: var(--call); }
+  .dl h2 { font: 800 1.5rem/1.1 var(--display); margin: 0; }
+  .dl .ic { font-size: 2rem; line-height: 1; }
+  .dl p { margin: 0; color: var(--ink-soft); font-size: 1rem; flex: 1; }
+  .badge { align-self: flex-start; font-weight: 700; font-size: .85rem; border-radius: 999px; padding: 3px 10px; background: #eef1f6; color: var(--ink-soft); }
+  .badge.on { background: #e2f6ea; color: #126b3c; }
+  .bigcode { font: 800 2.2rem/1 var(--display); letter-spacing: .2em; background: #e6f7ee; border-radius: 14px; padding: 12px 16px; display: inline-block; user-select: all; }
+  .step { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 22px; margin: 0 0 16px; }
+  .step h2 { font: 800 1.5rem/1.15 var(--display); margin: 0 0 8px; }
+  .step .btn { margin: 6px 6px 6px 0; }
+  .fineprint { color: var(--ink-soft); font-size: .98rem; }
+  .picks { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; }
+  .picks button { font: 700 1rem var(--body); border: 2px solid var(--line); background: #fff; color: var(--ink); border-radius: 12px; padding: 10px 14px; cursor: pointer; }
+  .picks button[aria-pressed="true"] { border-color: var(--call); background: #e6f7ee; }
 </style>
+<script src="qr.js"></script><script src="links.js"></script>
 </head>
 <body>
-<div class="wrap">
-  <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">🦘</span>Dingaloo</a>
-  <div class="card">
-    <h1>You're invited to a family on Dingaloo</h1>
-    <p>Dingaloo lets kids call and message only the grown-ups and friends their parents approve.</p>
-    <div id="codeBox" hidden><p style="margin:14px 0 0"><b>Your invite code</b></p><span class="code" id="code"></span></div>
-    <ol>
-      <li>Get the Dingaloo app.</li>
-      <li>Open it and tap <b>“I have an invite code”</b>.</li>
-      <li>Create your account and type the code<span id="codeHint"></span>.</li>
-    </ol>
-    <div class="stores">
-      <a class="store" href="https://apps.apple.com/app/id6850455350">Download on the App Store</a>
-      <a class="store" href="https://play.google.com/store/apps/details?id=com.adamswireless.dingaloo">Get it on Google Play</a>
-    </div>
-    <p class="note" style="margin-top:18px">Codes work once and last 7 days. If yours stopped working, ask the parent who sent it for a new one. Questions? <a href="mailto:support@dingaloo.com">support@dingaloo.com</a></p>
-  </div>
-</div>
+<div class="wrap"><header class="nav">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">🦘</span>Dingaloo</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="index.html#how">How it works</a>
+      <a href="index.html#safety">Safety</a>
+      <a href="index.html#pricing">Pricing</a>
+      <a href="support.html">Help</a>
+      <a class="nav-login" href="account.html">Parent login</a>
+      <a class="btn small call nav-cta" href="get">Get Dingaloo</a>
+    </nav>
+  </header>
+<main style="padding:10px 0 50px;max-width:680px;margin-inline:auto">
+<h1 style="font:800 2.4rem/1.05 var(--display);margin:16px 0 6px">You're invited to a family on Dingaloo</h1>
+<p>Dingaloo lets kids call and message only the people their parents approve.</p>
+<div class="picks" id="picks" role="group" aria-label="What device do you have?"></div>
+<div class="step"><h2>1. Get the app</h2><div id="s1"></div></div>
+<div class="step"><h2>2. Join the family</h2><div id="s2"></div></div>
+<p class="fineprint">Codes work once and last 7 days. If yours stopped working, ask the person who sent it for a new one. Questions? <a href="mailto:support@dingaloo.com">support@dingaloo.com</a></p>
+</main></div>
 <script>
-  const c = (new URLSearchParams(location.search).get('code') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
-  if (c) { document.getElementById('code').textContent = c; document.getElementById('codeBox').hidden = false; document.getElementById('codeHint').textContent = ' above'; }
+  const D = window.DINGALOO, L = window.DINGALOO_LINKS, q = new URLSearchParams(location.search), code = D.cleanCode(q.get('code')), dev = D.device();
+  const $ = (i) => document.getElementById(i), phone = dev === 'ios' || dev === 'android';
+  let p = phone ? dev : (D.platform(q.get('p')) || 'ios');
+  function draw() {
+    $('picks').innerHTML = ['ios', 'android'].map((k) => `<button type="button" data-p="${k}" aria-pressed="${k === p}">${L[k].icon} ${L[k].name}</button>`).join('');
+    document.querySelectorAll('[data-p]').forEach((b) => (b.onclick = () => { p = b.dataset.p; draw(); }));
+    const x = L[p], live = x.status === 'live', early = x.status === 'early' && code && x.earlyUrl;
+    if (!phone) $('s1').innerHTML = `<p class="fineprint" style="margin-top:0">Scan this with the phone that will use Dingaloo:</p>${D.qr(code ? D.joinUrl(code, p) : D.getUrl(p), 'Scan to open this page on a phone')}`;
+    else if (live) $('s1').innerHTML = `<a class="btn call" href="${x.url}">${x.button}</a>`;
+    else if (early) $('s1').innerHTML = `<a class="btn call" href="${x.earlyUrl}">${x.earlyButton}</a>
+      <ol class="fineprint"><li>Open the file when it finishes downloading.</li><li>If Android asks, allow your browser to install this app. You can turn that off again afterward.</li><li>Tap <b>Install</b>.</li></ol>
+      <p class="fineprint">This is an early version from dingaloo.com, not Google Play. It doesn't update by itself, and paid plans don't work in it. We'll ask you to switch when the Google Play version is ready. Your account stays the same.</p>`;
+    else $('s1').innerHTML = `<p style="margin-top:0">Dingaloo isn't ready on ${x.name} yet. Leave your email and we'll tell you the day it is.</p><a class="btn call" href="early.html?src=invite-${p}">Tell me when it's ready</a>`;
+    $('s2').innerHTML = (code ? `<p style="margin-top:0"><b>Your invite code:</b></p><span class="bigcode">${code}</span>` : '<p style="margin-top:0">Ask the person who invited you for their code.</p>')
+      + (phone ? `<p><a class="btn call" id="open" href="dingaloo://invite">${code ? 'Copy my code and open Dingaloo' : 'Open Dingaloo'}</a></p>` : '')
+      + `<p class="fineprint" style="margin-bottom:0">In the app, tap <b>I have an invite code</b>, paste or type it, then create your account.${phone ? " If nothing opens, install the app first, then come back to this page." : ''}</p>`;
+    if ($('open')) $('open').onclick = () => { if (code && navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {}); };
+  }
+  draw();
 </script>
-</body>
-</html>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <a class="brand" href="/" style="color:#fff"><span class="brand-mark" aria-hidden="true">🦘</span>Dingaloo</a>
+      <nav aria-label="Help">
+        <a href="support.html">Help & support</a>
+        <a href="support.html#lost">Lost phone</a>
+        <a href="delete-account.html">Delete your account</a>
+      </nav>
+      <nav aria-label="Legal">
+        <a href="privacy.html">Privacy policy</a>
+        <a href="terms.html">Terms of use</a>
+        <a href="law-enforcement.html">Law enforcement requests</a>
+      </nav>
+      <nav aria-label="Contact">
+        <a href="mailto:support@dingaloo.com">support@dingaloo.com</a>
+        <a href="mailto:privacy@dingaloo.com">privacy@dingaloo.com</a>
+      </nav>
+    </div>
+    <p class="fine">© 2026 Dingaloo. Dingaloo is not a phone company and cannot call 911 or other emergency numbers.</p>
+  </div>
+</footer>
+</body></html>

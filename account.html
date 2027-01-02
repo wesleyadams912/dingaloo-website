@@ -157,6 +157,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="qr.js"></script><script src="links.js"></script>
 <script>
 (() => {
   const URL_ = 'https://syricahopaerchudturc.supabase.co';
@@ -428,9 +429,9 @@
   }
 
   // ----- Add a person (step by step) -----
-  const inviteText = (code) => `You're invited to our family on Dingaloo, the safe calling app for kids.\n1. Get the app: https://dingaloo.com\n2. Open it and tap "I have an invite code"\n3. Enter this code: ${code}\n(Or open https://dingaloo.com/join.html?code=${code})`;
-  function shareInvite(code) {
-    const text = inviteText(code);
+  const inviteText = (code, ph) => `You're invited to our family on Dingaloo, the safe calling app for kids.\nTap this link. It helps you get the app and join: ${DINGALOO.joinUrl(code, ph)}\nYour code is ${code}`;
+  function shareInvite(code, ph) {
+    const text = inviteText(code, ph);
     if (navigator.share) navigator.share({ title: 'Join our family on Dingaloo', text }).catch(() => {});
     else navigator.clipboard?.writeText(text).then(() => toast('Invite copied. Paste it in a text or email.'));
   }
@@ -453,16 +454,21 @@
       body.innerHTML = `${back}<h2 class="h2">Add a grown-up</h2>
         <label for="gRole">What can they do?</label>
         <select id="gRole"><option value="relative">Call and message the kids (grandparent, sitter, relative)</option><option value="parent">Everything, like you (the kids' other parent)</option></select>
+        <label for="gPhone">What phone do they have?</label>
+        <select id="gPhone"><option value="">Not sure</option><option value="ios">iPhone</option><option value="android">Android</option></select>
         <label class="switch" style="margin-top:12px"><input type="checkbox" id="gAll" checked> They can reach all my kids right away</label>
         <p class="note">You'll get a code to send them. It works once and lasts 7 days.</p>
         <button class="btn" id="gMake" style="width:100%">Make invite code</button><div id="gOut"></div>`;
       $('gMake').onclick = () => act(async () => {
         const code = await rpc('create_family_invite', { p_family: f.id, p_role: $('gRole').value, p_all_kids: $('gAll').checked });
-        $('gOut').innerHTML = `<div class="howto"><p style="margin:0 0 6px"><b>Send them this code:</b></p><span class="code">${esc(code)}</span>
-          <ol><li>They download <b>Dingaloo</b> from the App Store or Google Play.</li><li>They open it and tap <b>“I have an invite code”</b>.</li><li>They create an account and type the code. That's it.</li></ol>
+        const ph = $('gPhone').value;
+        $('gOut').innerHTML = `<div class="howto"><p style="margin:0 0 6px"><b>Have them scan this with their phone:</b></p>${DINGALOO.qr(DINGALOO.joinUrl(code, ph), 'Scan to get the app and join our family')}
+          <p class="note">It helps them get the app and join your family. Not with you? Text or email it.</p>
+          <p style="margin:0 0 6px">Their code: <span class="code">${esc(code)}</span></p>
+          ${ph === 'ios' && DINGALOO_LINKS.ios.status !== 'live' ? '<p class="note"><b>The iPhone app is not in the App Store yet.</b> They can leave their email to hear when it is.</p>' : ''}
           <div class="row"><button class="btn small" id="gShare">Text or email it</button><button class="btn ghost small" id="gCopy">Copy</button></div></div>`;
-        $('gShare').onclick = () => shareInvite(code);
-        $('gCopy').onclick = () => navigator.clipboard?.writeText(inviteText(code)).then(() => toast('Copied'));
+        $('gShare').onclick = () => shareInvite(code, ph);
+        $('gCopy').onclick = () => navigator.clipboard?.writeText(inviteText(code, ph)).then(() => toast('Copied'));
         $('gMake').disabled = true;
       });
     } else if (step === 'friend') {

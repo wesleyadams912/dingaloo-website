@@ -54,9 +54,13 @@
 <script>
   const D = window.DINGALOO, L = window.DINGALOO_LINKS, mine = D.platform(new URLSearchParams(location.search).get('p')) || D.device();
   const order = Object.keys(L).sort((a, b) => (b === mine) - (a === mine));
+  const BETA_NOTE = {
+    android: '<ol class="fineprint"><li>Open the file when it finishes downloading.</li><li>If Android asks, allow your browser to install this app. You can turn that off again afterward.</li><li>Tap <b>Install</b>.</li></ol><p class="fineprint">This early version comes from dingaloo.com, not Google Play. We will ask you to switch to the Google Play version when it is ready. Your account stays the same.</p>',
+    ios: '<ol class="fineprint"><li>Install Apple\'s free <b>TestFlight</b> app when it asks.</li><li>Tap <b>Accept</b>, then <b>Install</b>.</li></ol><p class="fineprint">TestFlight keeps the early version updated automatically. When Dingaloo is in the App Store, you can switch and keep your account.</p>'
+  };
   const text = { ios: 'For parents and family, or as a kid\'s device locked with Guided Access.', android: 'For parents and family, or as a fully locked kid phone.', windows: 'Manage your family from a computer. Calling for kids is coming soon.', mac: 'Manage your family from a computer. Calling for kids is coming soon.' };
-  document.getElementById('grid').innerHTML = order.map((k) => { const x = L[k], live = (x.status === 'live' || x.status === 'parents') && x.url;
-    return `<section class="dl ${k === mine ? 'mine' : ''}"><span class="ic" aria-hidden="true">${x.icon}</span><h2>${x.name}</h2><span class="badge ${live ? 'on' : ''}">${x.status === 'parents' ? 'Ready for parents' : live ? 'Ready' : x.status === 'early' ? 'Early access by invite' : 'Coming soon'}</span><p>${text[k]}</p>${live ? `<a class="btn call" href="${x.url}">${x.button}</a>` : `<a class="btn call" href="early.html?src=get-${k}">Tell me when it's ready</a>`}</section>`; }).join('');
+  document.getElementById('grid').innerHTML = order.map((k) => { const x = L[k], live = (x.status === 'live' || x.status === 'parents') && x.url, beta = x.status === 'beta' && x.earlyUrl;
+    return `<section class="dl ${k === mine ? 'mine' : ''}"><span class="ic" aria-hidden="true">${x.icon}</span><h2>${x.name}</h2><span class="badge ${live ? 'on' : ''}">${x.status === 'parents' ? 'Ready for parents' : live ? 'Ready' : beta ? 'Early version: download now' : x.status === 'early' ? 'Early access by invite' : 'Coming soon'}</span><p>${text[k]}</p>${live ? `<a class="btn call" href="${x.url}">${x.button}</a>` : beta ? `<a class="btn call" href="${x.earlyUrl}">${x.earlyButton}</a>${BETA_NOTE[k] || ''}` : `<a class="btn call" href="early.html?src=get-${k}">Tell me when it's ready</a>`}</section>`; }).join('');
   document.getElementById('cf').onsubmit = (e) => { e.preventDefault(); const c = D.cleanCode(document.getElementById('cc').value); if (c.length >= 6) location.href = 'join?code=' + c; else document.getElementById('cc').focus(); };
 </script>
 <footer>

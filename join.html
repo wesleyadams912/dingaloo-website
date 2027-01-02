@@ -59,12 +59,12 @@
   function draw() {
     $('picks').innerHTML = ['ios', 'android'].map((k) => `<button type="button" data-p="${k}" aria-pressed="${k === p}">${L[k].icon} ${L[k].name}</button>`).join('');
     document.querySelectorAll('[data-p]').forEach((b) => (b.onclick = () => { p = b.dataset.p; draw(); }));
-    const x = L[p], live = x.status === 'live', early = x.status === 'early' && code && x.earlyUrl;
+    const x = L[p], live = x.status === 'live', early = ((x.status === 'early' && code) || x.status === 'beta') && x.earlyUrl;
     if (!phone) $('s1').innerHTML = `<p class="fineprint" style="margin-top:0">Scan this with the phone that will use Dingaloo:</p>${D.qr(code ? D.joinUrl(code, p) : D.getUrl(p), 'Scan to open this page on a phone')}`;
     else if (live) $('s1').innerHTML = `<a class="btn call" href="${x.url}">${x.button}</a>`;
     else if (early) $('s1').innerHTML = `<a class="btn call" href="${x.earlyUrl}">${x.earlyButton}</a>
-      <ol class="fineprint"><li>Open the file when it finishes downloading.</li><li>If Android asks, allow your browser to install this app. You can turn that off again afterward.</li><li>Tap <b>Install</b>.</li></ol>
-      <p class="fineprint">This is an early version from dingaloo.com, not Google Play. It doesn't update by itself, and paid plans don't work in it. We'll ask you to switch when the Google Play version is ready. Your account stays the same.</p>`;
+      ${p === 'ios' ? `<ol class="fineprint"><li>Install Apple's free <b>TestFlight</b> app when it asks.</li><li>Tap <b>Accept</b>, then <b>Install</b>.</li></ol><p class="fineprint">TestFlight keeps this early version updated automatically. Your account stays the same when you switch to the App Store version.</p>` : `<ol class="fineprint"><li>Open the file when it finishes downloading.</li><li>If Android asks, allow your browser to install this app. You can turn that off again afterward.</li><li>Tap <b>Install</b>.</li></ol>
+      <p class="fineprint">This is an early version from dingaloo.com, not Google Play. It doesn't update by itself yet, and paid plans don't work in it. We'll ask you to switch when the Google Play version is ready. Your account stays the same.</p>`}`;
     else $('s1').innerHTML = `<p style="margin-top:0">Dingaloo isn't ready on ${x.name} yet. Leave your email and we'll tell you the day it is.</p><a class="btn call" href="early.html?src=invite-${p}">Tell me when it's ready</a>`;
     $('s2').innerHTML = (code ? `<p style="margin-top:0"><b>Your invite code:</b></p><span class="bigcode">${code}</span>` : '<p style="margin-top:0">Ask the person who invited you for their code.</p>')
       + (phone ? `<p><a class="btn call" id="open" href="dingaloo://invite">${code ? 'Copy my code and open Dingaloo' : 'Open Dingaloo'}</a></p>` : '')

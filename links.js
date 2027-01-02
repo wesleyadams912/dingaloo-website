@@ -2,13 +2,14 @@
 // Printed QR codes open dingaloo.com/get, so they never need to change.
 //   status: 'live'  = everyone sees the download button
 //           'early' = only people with an invite code see it
+//           'parents' = ready for parents, coming soon for kids
 //           'soon'  = shows "coming soon" and the email sign-up
 window.DINGALOO_LINKS = {
   ios:     { name: 'iPhone or iPad', icon: '🍎', status: 'soon',  url: 'https://apps.apple.com/app/id6850455350', button: 'Download on the App Store' },
   android: { name: 'Android',        icon: '🤖', status: 'early', url: 'https://play.google.com/store/apps/details?id=com.adamswireless.dingaloo', button: 'Get it on Google Play',
              earlyUrl: 'https://dingaloo.com/k.apk', earlyButton: 'Download the early version' },
-  windows: { name: 'Windows',        icon: '🪟', status: 'soon',  url: '', button: 'Download for Windows' },
-  mac:     { name: 'Mac',            icon: '💻', status: 'soon',  url: '', button: 'Download for Mac' }
+  windows: { name: 'Windows',        icon: '🪟', status: 'parents',  url: 'https://dingaloo.com/computer', button: 'Get the parent app' },
+  mac:     { name: 'Mac',            icon: '💻', status: 'parents',  url: 'https://dingaloo.com/computer', button: 'Get the parent app' }
 };
 window.DINGALOO = {
   // Which device is this? 'ios' | 'android' | 'mac' | 'windows' | ''

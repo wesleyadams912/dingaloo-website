@@ -46,7 +46,7 @@
   </header>
 <main style="padding:10px 0 50px">
 <h1 style="font:800 2.6rem/1.05 var(--display);margin:16px 0 6px">Get Dingaloo</h1>
-<p style="max-width:60ch;margin:0">Pick the device. Parents, grandparents and kids all use the same app.</p>
+<p style="max-width:60ch;margin:0">Pick the device. On phones, parents, grandparents and kids all use the same app.</p>
 <div class="getgrid" id="grid"></div>
 <div class="step"><h2>Have an invite code?</h2><p class="fineprint" style="margin-top:0">If a family invited you, type your code to join them.</p>
   <form id="cf" class="picks"><label for="cc" style="position:absolute;left:-9999px">Invite code</label><input id="cc" maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="ABCD2345" style="font:700 1.2rem var(--body);padding:12px 14px;border:2px solid var(--line);border-radius:12px;width:190px"><button>Continue</button></form></div>
@@ -54,9 +54,9 @@
 <script>
   const D = window.DINGALOO, L = window.DINGALOO_LINKS, mine = D.platform(new URLSearchParams(location.search).get('p')) || D.device();
   const order = Object.keys(L).sort((a, b) => (b === mine) - (a === mine));
-  const text = { ios: 'For parents and family, or as a kid\'s device locked with Guided Access.', android: 'For parents and family, or as a fully locked kid phone.', windows: 'For kids who use a computer instead of a phone.', mac: 'For kids who use a computer instead of a phone.' };
-  document.getElementById('grid').innerHTML = order.map((k) => { const x = L[k], live = x.status === 'live' && x.url;
-    return `<section class="dl ${k === mine ? 'mine' : ''}"><span class="ic" aria-hidden="true">${x.icon}</span><h2>${x.name}</h2><span class="badge ${live ? 'on' : ''}">${live ? 'Ready' : x.status === 'early' ? 'Early access by invite' : 'Coming soon'}</span><p>${text[k]}</p>${live ? `<a class="btn call" href="${x.url}">${x.button}</a>` : `<a class="btn call" href="early.html?src=get-${k}">Tell me when it's ready</a>`}</section>`; }).join('');
+  const text = { ios: 'For parents and family, or as a kid\'s device locked with Guided Access.', android: 'For parents and family, or as a fully locked kid phone.', windows: 'Manage your family from a computer. Calling for kids is coming soon.', mac: 'Manage your family from a computer. Calling for kids is coming soon.' };
+  document.getElementById('grid').innerHTML = order.map((k) => { const x = L[k], live = (x.status === 'live' || x.status === 'parents') && x.url;
+    return `<section class="dl ${k === mine ? 'mine' : ''}"><span class="ic" aria-hidden="true">${x.icon}</span><h2>${x.name}</h2><span class="badge ${live ? 'on' : ''}">${x.status === 'parents' ? 'Ready for parents' : live ? 'Ready' : x.status === 'early' ? 'Early access by invite' : 'Coming soon'}</span><p>${text[k]}</p>${live ? `<a class="btn call" href="${x.url}">${x.button}</a>` : `<a class="btn call" href="early.html?src=get-${k}">Tell me when it's ready</a>`}</section>`; }).join('');
   document.getElementById('cf').onsubmit = (e) => { e.preventDefault(); const c = D.cleanCode(document.getElementById('cc').value); if (c.length >= 6) location.href = 'join?code=' + c; else document.getElementById('cc').focus(); };
 </script>
 <footer>

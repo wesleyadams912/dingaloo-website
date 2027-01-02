@@ -2,6 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob: https://syricahopaerchudturc.supabase.co; media-src 'self' blob: https://syricahopaerchudturc.supabase.co; connect-src 'self' https://syricahopaerchudturc.supabase.co wss://syricahopaerchudturc.supabase.co; frame-src https://www.openstreetmap.org; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<style>html.framed body{display:none}</style><script>if(top!==self)document.documentElement.classList.add('framed')</script>
+<link rel="manifest" href="parents.webmanifest">
+<link rel="apple-touch-icon" href="media/icon-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parent dashboard · Dingaloo</title>
 <meta name="robots" content="noindex">
@@ -156,7 +161,7 @@
 <div class="modal hidden" id="modal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Add a person"><div class="modal-card"><button class="modal-x" id="modalClose" aria-label="Close">×</button><div id="modalBody"></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="supabase.js"></script>
 <script src="qr.js"></script><script src="links.js"></script>
 <script>
 (() => {

@@ -2,6 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob: https://syricahopaerchudturc.supabase.co; media-src 'self' blob: https://syricahopaerchudturc.supabase.co; connect-src 'self' https://syricahopaerchudturc.supabase.co wss://syricahopaerchudturc.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<style>html.framed body{display:none}</style><script>if(top!==self)document.documentElement.classList.add('framed')</script>
+<link rel="manifest" href="staff.webmanifest">
+<link rel="apple-touch-icon" href="media/staff-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Owner portal · Dingaloo</title>
 <meta name="robots" content="noindex, nofollow">
@@ -115,7 +120,7 @@
 </div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="supabase.js"></script>
 <script src="qr.js"></script><script src="links.js"></script>
 <script>
 (() => {
@@ -136,13 +141,24 @@
     e.preventDefault(); $('loginErr').textContent = '';
     if (insecure) return ($('loginErr').textContent = 'Use the secure address: https://dingaloo.com/admin.html');
     const { error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('pw').value });
-    if (error) $('loginErr').textContent = 'Wrong email or password.'; else start();
+    if (error) $('loginErr').textContent = 'Wrong email or password.'; else { mark(); start(); }
   };
   $('signOut').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+
+  // Staff are signed out after 30 minutes without activity, in every tab.
+  const IDLE = 30 * 60 * 1000, KEY = 'dl_staff_active';
+  const mark = () => { try { localStorage.setItem(KEY, String(Date.now())); } catch {} };
+  const last = () => { try { return Number(localStorage.getItem(KEY)) || 0; } catch { return Date.now(); } };
+  let marked = 0;
+  ['click', 'keydown', 'scroll', 'pointermove'].forEach((t) => addEventListener(t, () => { if (!$('app').classList.contains('hidden') && Date.now() - marked > 15000 && Date.now() - last() < IDLE) { marked = Date.now(); mark(); } }, { passive: true }));
+  const idleCheck = async () => { if (!$('app').classList.contains('hidden') && Date.now() - last() >= IDLE) { await sb.auth.signOut({ scope: 'local' }); location.reload(); } };
+  setInterval(idleCheck, 20000); document.addEventListener('visibilitychange', idleCheck);
 
   async function start() {
     const { data } = await sb.auth.getSession();
     if (!data.session) { $('loginView').classList.remove('hidden'); return; }
+    if (Date.now() - last() >= IDLE) { await sb.auth.signOut({ scope: 'local' }); $('loginView').classList.remove('hidden'); $('loginErr').textContent = 'You were signed out to keep families safe. Please sign in again.'; return; }
+    mark();
     let admin = false; try { admin = await rpc('is_admin'); S.owner = await rpc('is_owner'); } catch {}
     if (!admin) {
       $('loginView').classList.remove('hidden');
